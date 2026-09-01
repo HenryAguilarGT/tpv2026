@@ -12,8 +12,6 @@
 
 		$caja_funcion = new Caja();
 
-		date_default_timezone_set("America/El_Salvador");
-
 
 	if (!empty($_POST))
 	{

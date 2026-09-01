@@ -2,6 +2,8 @@
 
 declare(strict_types=1);
 
+require_once __DIR__ . '/../config/timezone.php';
+
 class Conexion
 {
     private string $driver = 'mysql';
@@ -21,6 +23,7 @@ class Conexion
             $conexion = new PDO($server, $config->username, $config->passwd);
             $conexion->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
             $conexion->setAttribute(PDO::ATTR_DEFAULT_FETCH_MODE, PDO::FETCH_ASSOC);
+            $conexion->exec('SET time_zone = ' . $conexion->quote(appDatabaseTimezoneOffset()));
         } catch (PDOException $e) {
             error_log('ERROR AL CONECTARSE A LA BASE DE DATOS: ' . $e->getMessage());
             $conexion = null;

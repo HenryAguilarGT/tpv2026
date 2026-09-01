@@ -2,6 +2,8 @@
 
 declare(strict_types=1);
 
+require_once __DIR__ . '/timezone.php';
+
 /**
  * Registra el autoloader central para las clases del proyecto.
  * Reemplaza la función __autoload() (eliminada en PHP 8).

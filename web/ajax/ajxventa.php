@@ -12,9 +12,6 @@
 
 		$caja_funcion = new Caja();
 
-		date_default_timezone_set("America/El_Salvador");
-
-
 		$idproducto = isset($_GET['idproducto']) ? $_GET['idproducto'] : '';
 		if(!$idproducto==""){
 			$funcion->Fechas_Vencimiento($idproducto);

@@ -12,8 +12,9 @@ class PDF extends FPDF
              $meses = ["Enero","Febrero","Marzo","Abril","Mayo","Junio","Julio","Agosto",
             "Septiembre","Octubre","Noviembre","Diciembre"];
 
-             $mes = isset($_GET['mes']) ? $_GET['mes'] : '';
-             $ano = substr($mes,3,4);
+             $mes = $_GET['mes'] ?? '';
+             $numeroMes = (int) substr($mes, 0, 2);
+             $ano = substr($mes, 3, 4);
             // Logo
             //  $this->Image('logo.png',10,6,30);
             // Arial bold 15
@@ -21,7 +22,8 @@ class PDF extends FPDF
             // Move to the right
             $this->Cell(100);
             // Title
-            $this->Cell(105,10,'RESUMEN DE SALDOS Y MOVIMIENTOS DE PRODUCTOS DEL MES DE '.strtoupper($meses[date($mes)-1].' del '.$ano),0,0,'C');
+            $nombreMes = $meses[$numeroMes - 1] ?? '';
+            $this->Cell(105,10,'RESUMEN DE SALDOS Y MOVIMIENTOS DE PRODUCTOS DEL MES DE '.strtoupper($nombreMes.' del '.$ano),0,0,'C');
 
             // Line break
             $this->Ln(20);
@@ -47,15 +49,20 @@ class PDF extends FPDF
 
     $objInventario =  new Inventario();
 
-    $mes = isset($_GET['mes']) ? $_GET['mes'] : '';
-    $mes = DateTime::createFromFormat('m/Y', $mes)->format('Y-m');
+    $mesEntrada = $_GET['mes'] ?? '';
+    $fechaMes = DateTime::createFromFormat('!m/Y', $mesEntrada);
+    if ($fechaMes === false || $fechaMes->format('m/Y') !== $mesEntrada) {
+        http_response_code(400);
+        exit('Mes invalido. Use el formato MM/AAAA.');
+    }
+    $mes = $fechaMes->format('Y-m');
 
     $listado = $objInventario->Listar_Kardex($mes);
 
     $meses = ["Enero","Febrero","Marzo","Abril","Mayo","Junio","Julio","Agosto",
     "Septiembre","Octubre","Noviembre","Diciembre"];
 
-    $mes_actual = strtoupper($meses[date(substr($mes, 5,6))-1]);
+    $mes_actual = strtoupper($meses[(int) substr($mes, 5, 2) - 1]);
     $ano = substr($mes, 0,4);
 
 try {
@@ -81,6 +88,7 @@ try {
     $total_entrada = 0;
     $total_salidas = 0;
     $total_final = 0;
+    $get_Y = $pdf->GetY();
     if (is_array($listado) || is_object($listado))
     {
         foreach ($listado as $row => $column) {
@@ -94,10 +102,10 @@ try {
             $pdf->Cell(31,9,$column["salidas"],1,0,'C',1);
             $pdf->Cell(31,9,$column["saldo_final"],1,0,'C',1);
 
-            $total_inicial = $total_inicial + $column["saldo_inicial"];
-            $total_entrada = $total_entrada + $column["entradas"];
-            $total_salidas = $total_salidas + $column["salidas"];
-            $total_final = $total_final + $column["saldo_final"];
+            $total_inicial += (float) ($column["saldo_inicial"] ?? 0);
+            $total_entrada += (float) ($column["entradas"] ?? 0);
+            $total_salidas += (float) ($column["salidas"] ?? 0);
+            $total_final += (float) ($column["saldo_final"] ?? 0);
 
             $pdf->Ln(8);
             $get_Y = $pdf->GetY();
