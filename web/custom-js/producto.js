@@ -57,8 +57,21 @@ $(document).on('click', '#print_vigentes', function(e){
     });
 
 
-    // Basic datatable
-    $('.datatable-basic').DataTable();
+    // Server-side table: only the visible page is transferred to the browser.
+    window.productTable = $('.datatable-basic').DataTable({
+        processing: true,
+        serverSide: true,
+        searchDelay: 350,
+        ajax: 'web/ajax/products-table.php',
+        order: [[0, 'asc']],
+        columnDefs: [{
+            targets: -1,
+            orderable: false,
+            searchable: false,
+            width: '100px',
+            className: 'text-center'
+        }]
+    });
 
     // Add placeholder to the datatable filter option
     $('.dataTables_filter input[type=search]').attr('placeholder','Escriba para filtrar...');
@@ -704,7 +717,7 @@ function enviar_frm()
 
               $('#modal_iconified').modal('toggle');
 
-              cargarDiv("#reload-div","web/ajax/reload-producto.php");
+              window.productTable.ajax.reload(null, false);
               limpiarform();
 
               } else if(proceso == "Edicion") {
@@ -717,7 +730,7 @@ function enviar_frm()
                       type: "info"
                   });
                    $('#modal_iconified').modal('toggle');
-                  cargarDiv("#reload-div","web/ajax/reload-producto.php");
+                  window.productTable.ajax.reload(null, false);
 
               }
 

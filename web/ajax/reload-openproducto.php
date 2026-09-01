@@ -77,7 +77,8 @@ $objProducto = new Producto();
                 <tbody>
 
                     <?php
-                    $filas = $objProducto->Listar_Productos();
+                    // Rows are loaded page-by-page by products-table.php.
+                    $filas = [];
                     if (is_array($filas) || is_object($filas)) {
                         foreach ($filas as $row => $column) {
                             $stock_print = "";
@@ -223,7 +224,8 @@ $objProducto = new Producto();
                 <tbody>
 
     <?php
-    $filas = $objProducto->Listar_Productos();
+    // Rows are loaded page-by-page by products-table.php.
+    $filas = [];
     if (is_array($filas) || is_object($filas)) {
         foreach ($filas as $row => $column) {
             $stock_print = "";
