@@ -4,7 +4,7 @@
 
 	class ParametroModel extends Conexion
 	{
-		public function Listar_Parametros()
+		public static function Listar_Parametros()
 		{
 			$dbconec = Conexion::Conectar();
 
@@ -28,7 +28,7 @@
 			}
 		}
 
-		public function Listar_Monedas()
+		public static function Listar_Monedas()
 		{
 			$dbconec = Conexion::Conectar();
 
@@ -52,7 +52,7 @@
 			}
 		}
 
-		public function Ver_Impuesto(){
+		public static function Ver_Impuesto(){
 
 			$dbconec = Conexion::Conectar();
 			try {
@@ -76,7 +76,7 @@
 
 		}
 
-		public function Ver_Moneda(){
+		public static function Ver_Moneda(){
 
 			$dbconec = Conexion::Conectar();
 
@@ -100,7 +100,7 @@
 
 		}
 
-		public function Ver_Moneda_Simbolo(){
+		public static function Ver_Moneda_Simbolo(){
 
 			$dbconec = Conexion::Conectar();
 
@@ -126,7 +126,7 @@
 		}
 
 
-		public function Insertar_Parametro($nombre_empresa, $propietario, $numero_nit,
+		public static function Insertar_Parametro($nombre_empresa, $propietario, $numero_nit,
 		$numero_nrc, $porcentaje_iva, $porcentaje_retencion , $monto_retencion, $direccion, $idcurrency)
 		{
 			$dbconec = Conexion::Conectar();
@@ -169,7 +169,7 @@
 
 		}
 
-		public function Editar_Parametro($idparametro, $nombre_empresa, $propietario, $numero_nit,
+		public static function Editar_Parametro($idparametro, $nombre_empresa, $propietario, $numero_nit,
 		$numero_nrc, $porcentaje_iva, $porcentaje_retencion, $monto_retencion, $direccion,$idcurrency)
 		{
 			$dbconec = Conexion::Conectar();

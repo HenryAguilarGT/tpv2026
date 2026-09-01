@@ -4,7 +4,7 @@
 
 	class TecnicoModel extends Conexion
 	{
-		public function Listar_Tecnicos()
+		public static function Listar_Tecnicos()
 		{
 			$dbconec = Conexion::Conectar();
 
@@ -28,7 +28,7 @@
 			}
 		}
 
-		public function Insertar_Tecnico($Tecnico,$telefono)
+		public static function Insertar_Tecnico($Tecnico,$telefono)
 		{
 			$dbconec = Conexion::Conectar();
 			try
@@ -62,7 +62,7 @@
 
 		}
 
-		public function Editar_Tecnico($idTecnico,$Tecnico,$telefono,$estado)
+		public static function Editar_Tecnico($idTecnico,$Tecnico,$telefono,$estado)
 		{
 			$dbconec = Conexion::Conectar();
 			try

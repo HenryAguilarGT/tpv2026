@@ -4,7 +4,7 @@
 
 	class ProveedorModel extends Conexion
 	{
-		public function Listar_Proveedores()
+		public static function Listar_Proveedores()
 		{
 			$dbconec = Conexion::Conectar();
 
@@ -28,7 +28,7 @@
 			}
 		}
 
-		public function Insertar_Proveedor($nombre_proveedor, $numero_telefono, $numero_nit, $numero_nrc, 
+		public static function Insertar_Proveedor($nombre_proveedor, $numero_telefono, $numero_nit, $numero_nrc, 
 		$nombre_contacto, $telefono_contacto)
 		{
 			$dbconec = Conexion::Conectar();
@@ -68,7 +68,7 @@
 
 		}
 
-		public function Editar_Proveedor($idproveedor ,$nombre_proveedor, $numero_telefono, $numero_nit, $numero_nrc, 
+		public static function Editar_Proveedor($idproveedor ,$nombre_proveedor, $numero_telefono, $numero_nit, $numero_nrc, 
 		$nombre_contacto, $telefono_contacto,$estado)
 		{
 			$dbconec = Conexion::Conectar();

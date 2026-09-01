@@ -8,7 +8,7 @@ class LoginModel extends Conexion
 {
     public function Restaurar_Password(string $usuario, string $contrasena): void
     {
-        $dbconec = Conexion::Conectar();
+        $dbconec = self::Conectar();
 
         try {
             $query = "CALL sp_reset_password_usuario(:usuario,:contrasena)";
@@ -26,6 +26,7 @@ class LoginModel extends Conexion
 
             $dbconec = null;
         } catch (Exception $e) {
+            error_log('Password reset failed: ' . $e->getMessage());
             $data = "Error";
             echo json_encode($data);
         }
@@ -33,7 +34,7 @@ class LoginModel extends Conexion
 
     public function Login_Usuario(string $usuario, string $contrasena): void
     {
-        $dbconec = Conexion::Conectar();
+        $dbconec = self::Conectar();
 
         try {
             $query = "CALL sp_login_usuario(:usuario,:contrasena)";
@@ -59,6 +60,7 @@ class LoginModel extends Conexion
                 }
             }
         } catch (Exception $e) {
+            error_log('Login failed: ' . $e->getMessage());
             $data = "Error";
             echo json_encode($data);
         }

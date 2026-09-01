@@ -6,7 +6,7 @@
 	{
 
 
-		public function Ver_Moneda_Reporte(){
+		public static function Ver_Moneda_Reporte(){
 
 			$dbconec = Conexion::Conectar();
 
@@ -31,7 +31,7 @@
 
 		}
 
-		public function Listar_Apartados_Totales($criterio,$date,$date2,$estado)
+		public static function Listar_Apartados_Totales($criterio,$date,$date2,$estado)
 		{
 			$dbconec = Conexion::Conectar();
 
@@ -59,7 +59,7 @@
 			}
 		}
 
-		public function Listar_Apartados_Detalle($criterio,$date,$date2,$estado)
+		public static function Listar_Apartados_Detalle($criterio,$date,$date2,$estado)
 		{
 			$dbconec = Conexion::Conectar();
 
@@ -88,7 +88,7 @@
 		}
 
 
-		public function Listar_Apartados($criterio,$date,$date2,$estado)
+		public static function Listar_Apartados($criterio,$date,$date2,$estado)
 		{
 			$dbconec = Conexion::Conectar();
 
@@ -117,7 +117,7 @@
 		}
 
 
-		public function Imprimir_Ticket_Apartado($idapartado)
+		public static function Imprimir_Ticket_Apartado($idapartado)
 		{
 			$dbconec = Conexion::Conectar();
 
@@ -142,7 +142,7 @@
 			}
 		}
 
-		public function Imprimir_Ticket_DetalleApartado($idapartado)
+		public static function Imprimir_Ticket_DetalleApartado($idapartado)
 		{
 			$dbconec = Conexion::Conectar();
 
@@ -168,7 +168,7 @@
 		}
 
 
-		public function Listar_Detalle($idapartado)
+		public static function Listar_Detalle($idapartado)
 		{
 			$dbconec = Conexion::Conectar();
 
@@ -193,7 +193,7 @@
 			}
 		}
 
-		public function Listar_Info($idapartado)
+		public static function Listar_Info($idapartado)
 		{
 			$dbconec = Conexion::Conectar();
 
@@ -218,7 +218,7 @@
 			}
 		}
 
-		public function Count_Apartados($criterio,$date,$date2)
+		public static function Count_Apartados($criterio,$date,$date2)
 		{
 			$dbconec = Conexion::Conectar();
 
@@ -245,7 +245,7 @@
 			}
 		}
 
-		 public function Autocomplete_Producto($search){
+		 public static function Autocomplete_Producto($search){
 
 			try {
 
@@ -298,7 +298,7 @@
 		  }
 
 
-		public function Listar_Clientes()
+		public static function Listar_Clientes()
 		{
 			$dbconec = Conexion::Conectar();
 
@@ -323,7 +323,7 @@
 		}
 
 
-		public function Insertar_Apartado($fecha_limite_retiro,
+		public static function Insertar_Apartado($fecha_limite_retiro,
 		$sumas, $iva, $exento, $retenido, $descuento, $total, $abonado_apartado, $restante_pagar, $sonletras, $idcliente, $idusuario)
 		{
 			$dbconec = Conexion::Conectar();
@@ -372,7 +372,7 @@
 		}
 
 
-		public function Anular_Apartado($idapartado)
+		public static function Anular_Apartado($idapartado)
 		{
 			$dbconec = Conexion::Conectar();
 			$response = [];
@@ -402,7 +402,7 @@
 
 		}
 
-		public function Insertar_DetalleApartado($idproducto, $cantidad, $precio_unitario, $exento, $descuento, $fecha_vence, $importe){
+		public static function Insertar_DetalleApartado($idproducto, $cantidad, $precio_unitario, $exento, $descuento, $fecha_vence, $importe){
 
 			try {
 
@@ -430,7 +430,7 @@
 
 		}
 
-		public function Insertar_Venta($idapartado, $tipo_pago, $tipo_comprobante, $pago_efectivo, $pago_tarjeta, 
+		public static function Insertar_Venta($idapartado, $tipo_pago, $tipo_comprobante, $pago_efectivo, $pago_tarjeta,
 		$numero_tarjeta, $tarjeta_habiente, $cambio, $idcliente, $idusuario)
 		{
 			$dbconec = Conexion::Conectar();

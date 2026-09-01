@@ -4,7 +4,7 @@
 
 	class MonedaModel extends Conexion
 	{
-		public function Listar_Monedas()
+		public static function Listar_Monedas()
 		{
 			$dbconec = Conexion::Conectar();
 
@@ -28,7 +28,7 @@
 			}
 		}
 
-		public function Insertar_Moneda($CurrencyISO, $Language, $CurrencyName, $Money, $Symbol)
+		public static function Insertar_Moneda($CurrencyISO, $Language, $CurrencyName, $Money, $Symbol)
 		{
 			$dbconec = Conexion::Conectar();
 			try 
@@ -67,7 +67,7 @@
 
 		}
 
-		public function Editar_Moneda($idcurrency, $CurrencyISO, $Language, $CurrencyName, $Money, $Symbol)
+		public static function Editar_Moneda($idcurrency, $CurrencyISO, $Language, $CurrencyName, $Money, $Symbol)
 		{
 			$dbconec = Conexion::Conectar();
 			try 

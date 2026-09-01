@@ -5,7 +5,7 @@
 	class TallerModel extends Conexion
 	{
 
-		public function Ver_Max_Orden(){
+		public static function Ver_Max_Orden(){
 			$dbconec = Conexion::Conectar();
 			try {
 
@@ -38,7 +38,7 @@
 
 
 
-		public function Ver_Moneda_Reporte(){
+		public static function Ver_Moneda_Reporte(){
 
 			$dbconec = Conexion::Conectar();
 
@@ -63,7 +63,7 @@
 
 		}
 
-		public function Listar_Tecnicos()
+		public static function Listar_Tecnicos()
 		{
 			$dbconec = Conexion::Conectar();
 
@@ -87,7 +87,7 @@
 			}
 		}
 
-    public function Listar_Ordenes($date,$date2)
+    public static function Listar_Ordenes($date,$date2)
     {
       $dbconec = Conexion::Conectar();
 
@@ -113,7 +113,7 @@
       }
     }
 
-		public function Reporte_Taller($id)
+		public static function Reporte_Taller($id)
     {
       $dbconec = Conexion::Conectar();
 
@@ -139,7 +139,7 @@
     }
 
 
-		public function Insertar_Orden($idcliente,$aparato,$modelo,$idmarca,$serie,$idtecnico,$averia,
+		public static function Insertar_Orden($idcliente,$aparato,$modelo,$idmarca,$serie,$idtecnico,$averia,
 		$observaciones,$deposito_revision,$deposito_reparacion,$parcial_pagar)
 		{
 			$dbconec = Conexion::Conectar();
@@ -184,7 +184,7 @@
 
 		}
 
-		public function Insertar_Diagnostico($idorden,$diagnostico,$estado_aparato,$repuestos,$mano_obra,$fecha_alta,$fecha_retiro,
+		public static function Insertar_Diagnostico($idorden,$diagnostico,$estado_aparato,$repuestos,$mano_obra,$fecha_alta,$fecha_retiro,
 		$ubicacion,$parcial_pagar)
 		{
 			$dbconec = Conexion::Conectar();
@@ -223,7 +223,7 @@
 
 		}
 
-		public function Editar_Orden($idorden,$numero_orden,$fecha_ingreso,$idcliente,$aparato,$modelo,$idmarca,$serie,$idtecnico,$averia,
+		public static function Editar_Orden($idorden,$numero_orden,$fecha_ingreso,$idcliente,$aparato,$modelo,$idmarca,$serie,$idtecnico,$averia,
 		$observaciones,$deposito_revision,$deposito_reparacion)
 		{
 			$dbconec = Conexion::Conectar();
@@ -266,7 +266,7 @@
 		}
 
 
-		public function Borrar_Orden($idtaller)
+		public static function Borrar_Orden($idtaller)
 		{
 			$dbconec = Conexion::Conectar();
 			$response = [];
@@ -296,7 +296,7 @@
 
 		}
 
-		public function Count_Ordenes($date,$date2)
+		public static function Count_Ordenes($date,$date2)
 		{
 			$dbconec = Conexion::Conectar();
 

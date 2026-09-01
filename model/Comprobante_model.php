@@ -4,7 +4,7 @@
 
 	class ComprobanteModel extends Conexion
 	{
-		public function Listar_Comprobantes()
+		public static function Listar_Comprobantes()
 		{
 			$dbconec = Conexion::Conectar();
 
@@ -28,7 +28,7 @@
 			}
 		}
 
-		public function Insertar_comprobante($comprobante)
+		public static function Insertar_comprobante($comprobante)
 		{
 			$dbconec = Conexion::Conectar();
 			try 
@@ -61,7 +61,7 @@
 
 		}
 
-		public function Editar_comprobante($idcomprobante,$comprobante,$estado)
+		public static function Editar_comprobante($idcomprobante,$comprobante,$estado)
 		{
 			$dbconec = Conexion::Conectar();
 			try 

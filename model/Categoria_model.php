@@ -4,7 +4,7 @@
 
 	class CategoriaModel extends Conexion
 	{
-		public function Listar_Categorias()
+		public static function Listar_Categorias()
 		{
 			$dbconec = Conexion::Conectar();
 
@@ -28,7 +28,7 @@
 			}
 		}
 
-		public function Insertar_Categoria($categoria)
+		public static function Insertar_Categoria($categoria)
 		{
 			$dbconec = Conexion::Conectar();
 			try 
@@ -61,7 +61,7 @@
 
 		}
 
-		public function Editar_Categoria($idcategoria,$categoria,$estado)
+		public static function Editar_Categoria($idcategoria,$categoria,$estado)
 		{
 			$dbconec = Conexion::Conectar();
 			try 

@@ -4,7 +4,7 @@
 
 	class CotizacionModel extends Conexion
 	{
-		public function Autocomplete_Producto($search){
+		public static function Autocomplete_Producto($search){
 
 		 try {
 
@@ -55,7 +55,7 @@
 
 		 }
 
-		public function Ver_Moneda_Reporte(){
+		public static function Ver_Moneda_Reporte(){
 
 			$dbconec = Conexion::Conectar();
 
@@ -80,7 +80,7 @@
 
 		}
 
-    public function Listar_Cotizaciones($date,$date2)
+    public static function Listar_Cotizaciones($date,$date2)
     {
       $dbconec = Conexion::Conectar();
 
@@ -107,7 +107,7 @@
     }
 
 
-		public function Listar_Detalle($idcotizacion)
+		public static function Listar_Detalle($idcotizacion)
 		{
 			$dbconec = Conexion::Conectar();
 
@@ -132,7 +132,7 @@
 			}
 		}
 
-		public function Listar_Info($idcotizacion)
+		public static function Listar_Info($idcotizacion)
 		{
 			$dbconec = Conexion::Conectar();
 
@@ -157,7 +157,7 @@
 			}
 		}
 
-		public function Insertar_Cotizacion($a_nombre, $tipo_pago, $entrega,
+		public static function Insertar_Cotizacion($a_nombre, $tipo_pago, $entrega,
 		$sumas, $iva, $exento, $retenido, $descuento, $total, $sonletras, $idusuario, $idcliente)
 		{
 			$dbconec = Conexion::Conectar();
@@ -203,7 +203,7 @@
 
 		}
 
-		public function Borrar_Cotizacion($idcotizacion)
+		public static function Borrar_Cotizacion($idcotizacion)
 		{
 			$dbconec = Conexion::Conectar();
 			$response = [];
@@ -233,7 +233,7 @@
 
 		}
 
-		public function Insertar_DetalleCotizacion($idproducto, $cantidad, $disponible, $precio_unitario, $exento, $descuento, $importe){
+		public static function Insertar_DetalleCotizacion($idproducto, $cantidad, $disponible, $precio_unitario, $exento, $descuento, $importe){
 
 			try {
 
@@ -261,7 +261,7 @@
 		}
 
 
-		public function Count_Cotizaciones($date,$date2)
+		public static function Count_Cotizaciones($date,$date2)
 		{
 			$dbconec = Conexion::Conectar();
 

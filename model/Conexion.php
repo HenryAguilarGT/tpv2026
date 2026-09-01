@@ -6,18 +6,19 @@ class Conexion
 {
     private string $driver = 'mysql';
     private string $host = 'localhost';
-    private string $dbname = 'mayotu19_collishop';
+    private string $dbname = 'tpv20';
     private string $username = 'root';
     private string $passwd = '';
 
-    public function Conectar(): ?PDO
+    public static function Conectar(): ?PDO
     {
-        $this->loadEnvironment();
+        $config = new self();
+        $config->loadEnvironment();
 
-        $server = $this->driver . ':host=' . $this->host . ';dbname=' . $this->dbname . ';charset=utf8mb4';
+        $server = $config->driver . ':host=' . $config->host . ';dbname=' . $config->dbname . ';charset=utf8mb4';
 
         try {
-            $conexion = new PDO($server, $this->username, $this->passwd);
+            $conexion = new PDO($server, $config->username, $config->passwd);
             $conexion->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
             $conexion->setAttribute(PDO::ATTR_DEFAULT_FETCH_MODE, PDO::FETCH_ASSOC);
         } catch (PDOException $e) {

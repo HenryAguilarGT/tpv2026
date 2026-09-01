@@ -144,7 +144,9 @@ function num2letras($num, $fem = false, $dec = true) {
          $n2 = $num[1]; 
          $t = ' ' . $matdec[$n2] . $t; 
       } 
-      $n = $num[0]; 
+      // Cast the padded hundreds position explicitly. PHP 8 no longer treats
+      // a whitespace-only string as numeric zero during loose comparisons.
+      $n = (int) $num[0];
       if ($n == 1) { 
          $t = ' ciento' . $t; 
       }elseif ($n == 5){ 

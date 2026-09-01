@@ -4,7 +4,7 @@
 
 	class PerecederoModel extends Conexion
 	{
-		public function Listar_Perecederos($fecha1,$fecha2)
+		public static function Listar_Perecederos($fecha1,$fecha2)
 		{
 			$dbconec = Conexion::Conectar();
 
@@ -30,7 +30,7 @@
 			}
 		}
 
-		public function Listar_A_Vencer()
+		public static function Listar_A_Vencer()
 		{
 			$dbconec = Conexion::Conectar();
 
@@ -54,7 +54,7 @@
 			}
 		}
 
-		public function Listar_Productos()
+		public static function Listar_Productos()
 		{
 			$dbconec = Conexion::Conectar();
 
@@ -78,7 +78,7 @@
 			}
 		}
 
-		public function Listar_Stock($producto)
+		public static function Listar_Stock($producto)
 		{
 			$dbconec = Conexion::Conectar();
 
@@ -107,7 +107,7 @@
 		}
 
 
-		public function Insertar_Perecedero($fecha_vencimiento, $cantidad_perecedero, $idproducto)
+		public static function Insertar_Perecedero($fecha_vencimiento, $cantidad_perecedero, $idproducto)
 		{
 			$dbconec = Conexion::Conectar();
 			try 
@@ -142,7 +142,7 @@
 
 		}
 
-		public function Editar_Perecedero($fecha_vencimiento, $cantidad_perecedero, $idproducto)
+		public static function Editar_Perecedero($fecha_vencimiento, $cantidad_perecedero, $idproducto)
 		{
 			$dbconec = Conexion::Conectar();
 			try 
@@ -175,7 +175,7 @@
 		}
 
 
-		public function Borrar_Perecedero($fecha_vencimiento, $idproducto)
+		public static function Borrar_Perecedero($fecha_vencimiento, $idproducto)
 		{
 			$dbconec = Conexion::Conectar();
 			$response = [];

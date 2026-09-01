@@ -4,7 +4,7 @@
 
 	class EmpleadoModel extends Conexion
 	{
-		public function Listar_Empleados()
+		public static function Listar_Empleados()
 		{
 			$dbconec = Conexion::Conectar();
 
@@ -28,7 +28,7 @@
 			}
 		}
 
-		public function Insertar_Empleado($nombre_empleado, $apellido_empleado, $telefono_empleado, $email_empleado)
+		public static function Insertar_Empleado($nombre_empleado, $apellido_empleado, $telefono_empleado, $email_empleado)
 		{
 			$dbconec = Conexion::Conectar();
 			try 
@@ -64,7 +64,7 @@
 
 		}
 
-		public function Editar_Empleado($idempleado, $nombre_empleado, $apellido_empleado, $telefono_empleado, $email_empleado, $estado)
+		public static function Editar_Empleado($idempleado, $nombre_empleado, $apellido_empleado, $telefono_empleado, $email_empleado, $estado)
 		{
 			$dbconec = Conexion::Conectar();
 			try 

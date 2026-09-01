@@ -5,7 +5,7 @@
 	class CajaModel extends Conexion
 	{
 
-		public function Validar_Caja()
+		public static function Validar_Caja()
 		{
 			$dbconec = Conexion::Conectar();
 			try
@@ -38,7 +38,7 @@
 
 		}
 
-		public function Listar_Datos()
+		public static function Listar_Datos()
 		{
 			$dbconec = Conexion::Conectar();
 
@@ -62,7 +62,7 @@
 			}
 		}
 
-		public function Listar_Datos_Fecha($fecha)
+		public static function Listar_Datos_Fecha($fecha)
 		{
 			$dbconec = Conexion::Conectar();
 
@@ -86,7 +86,7 @@
 			}
 		}
 
-		public function Listar_Historico($date,$date2)
+		public static function Listar_Historico($date,$date2)
 		{
 			$dbconec = Conexion::Conectar();
 
@@ -113,7 +113,7 @@
 		}
 
 
-		public function Listar_Movimientos()
+		public static function Listar_Movimientos()
 		{
 			$dbconec = Conexion::Conectar();
 
@@ -137,7 +137,7 @@
 			}
 		}
 
-		public function Listar_Movimientos_Fecha($fecha)
+		public static function Listar_Movimientos_Fecha($fecha)
 		{
 			$dbconec = Conexion::Conectar();
 
@@ -162,7 +162,7 @@
 			}
 		}
 
-		public function Listar_Movimientos_Detalle_Fecha($fecha)
+		public static function Listar_Movimientos_Detalle_Fecha($fecha)
 		{
 			$dbconec = Conexion::Conectar();
 
@@ -186,7 +186,7 @@
 			}
 		}
 
-		public function Get_Movimientos()
+		public static function Get_Movimientos()
 		{
 			$dbconec = Conexion::Conectar();
 
@@ -213,7 +213,7 @@
 			}
 		}
 
-		public function Listar_Ingresos()
+		public static function Listar_Ingresos()
 		{
 			$dbconec = Conexion::Conectar();
 
@@ -237,7 +237,7 @@
 			}
 		}
 
-		public function Listar_Devoluciones()
+		public static function Listar_Devoluciones()
 		{
 			$dbconec = Conexion::Conectar();
 
@@ -262,7 +262,7 @@
 		}
 
 
-		public function Listar_Prestamos()
+		public static function Listar_Prestamos()
 		{
 			$dbconec = Conexion::Conectar();
 
@@ -286,7 +286,7 @@
 			}
 		}
 
-		public function Listar_Gastos()
+		public static function Listar_Gastos()
 		{
 			$dbconec = Conexion::Conectar();
 
@@ -311,7 +311,7 @@
 		}
 
 
-		public function Abrir_Caja($monto)
+		public static function Abrir_Caja($monto)
 		{
 			$dbconec = Conexion::Conectar();
 			try
@@ -344,7 +344,7 @@
 
 		}
 
-		public function Update_Caja($monto)
+		public static function Update_Caja($monto)
 		{
 			$dbconec = Conexion::Conectar();
 			try
@@ -374,7 +374,7 @@
 
 		}
 
-		public function Cerrar_Caja($monto)
+		public static function Cerrar_Caja($monto)
 		{
 			$dbconec = Conexion::Conectar();
 			try
@@ -406,7 +406,7 @@
 			}
 		}
 
-		public function Cerrar_Caja_Manual($id)
+		public static function Cerrar_Caja_Manual($id)
 		{
 			$dbconec = Conexion::Conectar();
 			try
@@ -433,7 +433,7 @@
 			}
 		}
 
-			public function Insertar_Movimiento($tipo_movimiento,$monto,$descripcion)
+			public static function Insertar_Movimiento($tipo_movimiento,$monto,$descripcion)
 			{
 				$dbconec = Conexion::Conectar();
 				try
@@ -468,7 +468,7 @@
 
 			}
 
-			public function Insertar_Caja_Venta($monto)
+			public static function Insertar_Caja_Venta($monto)
 			{
 				$dbconec = Conexion::Conectar();
 				try

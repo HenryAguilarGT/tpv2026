@@ -6,13 +6,15 @@
 
 		public function Restaurar_Password($usuario,$contrasena){
 
-			$cmd = LoginModel::Restaurar_Password($usuario,$contrasena);
+			$model = new LoginModel();
+			$model->Restaurar_Password($usuario,$contrasena);
 			
 		}
 
 		public function Login_Usuario($usuario,$contrasena){
 
-			$cmd = LoginModel::Login_Usuario($usuario,$contrasena);
+			$model = new LoginModel();
+			$model->Login_Usuario($usuario,$contrasena);
 			
 		}
 

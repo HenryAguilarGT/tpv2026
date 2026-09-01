@@ -4,7 +4,7 @@
 
 	class UsuarioModel extends Conexion
 	{
-		public function Listar_Usuarios()
+		public static function Listar_Usuarios()
 		{
 			$dbconec = Conexion::Conectar();
 
@@ -28,7 +28,7 @@
 			}
 		}
 
-		public function Listar_Empleados()
+		public static function Listar_Empleados()
 		{
 			$dbconec = Conexion::Conectar();
 
@@ -53,7 +53,7 @@
 		}
 
 
-		public function Insertar_Usuario($usuario, $contrasena, $tipo_usuario, $idempleado)
+		public static function Insertar_Usuario($usuario, $contrasena, $tipo_usuario, $idempleado)
 		{
 			$dbconec = Conexion::Conectar();
 			try 
@@ -89,7 +89,7 @@
 
 		}
 
-		public function Editar_Usuario($idusuario, $usuario, $contrasena, $tipo_usuario, $estado, $idempleado)
+		public static function Editar_Usuario($idusuario, $usuario, $contrasena, $tipo_usuario, $estado, $idempleado)
 		{
 			$dbconec = Conexion::Conectar();
 			try 

@@ -5,7 +5,7 @@
 	class DashboardModel extends Conexion
 	{
 
-		public function Ver_Moneda_Reporte(){
+		public static function Ver_Moneda_Reporte(){
 
 			$dbconec = Conexion::Conectar();
 
@@ -30,7 +30,7 @@
 
 		}
 		
-		public function Datos_Paneles()
+		public static function Datos_Paneles()
 		{
 			$dbconec = Conexion::Conectar();
 
@@ -54,7 +54,7 @@
 			}
 		}
 
-		public function Compras_Anuales()
+		public static function Compras_Anuales()
 		{
 			$dbconec = Conexion::Conectar();
 
@@ -77,7 +77,7 @@
 			}
 		}
 
-		public function Ventas_Anuales()
+		public static function Ventas_Anuales()
 		{
 			$dbconec = Conexion::Conectar();
 

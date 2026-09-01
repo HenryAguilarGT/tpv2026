@@ -4,7 +4,7 @@
 
 	class CompraModel extends Conexion
 	{
-		public function Ver_Moneda_Reporte(){
+		public static function Ver_Moneda_Reporte(){
 
 			$dbconec = Conexion::Conectar();
 
@@ -29,7 +29,7 @@
 
 		}
 
-		public function Listar_Compras($criterio,$date,$date2,$estado,$pago)
+		public static function Listar_Compras($criterio,$date,$date2,$estado,$pago)
 		{
 			$dbconec = Conexion::Conectar();
 
@@ -58,7 +58,7 @@
 			}
 		}
 
-		public function Listar_Compras_Detalle($criterio,$date,$date2,$estado,$pago)
+		public static function Listar_Compras_Detalle($criterio,$date,$date2,$estado,$pago)
 		{
 			$dbconec = Conexion::Conectar();
 
@@ -87,7 +87,7 @@
 			}
 		}
 
-		public function Listar_Compras_Totales($criterio,$date,$date2,$estado,$pago)
+		public static function Listar_Compras_Totales($criterio,$date,$date2,$estado,$pago)
 		{
 			$dbconec = Conexion::Conectar();
 
@@ -116,7 +116,7 @@
 			}
 		}
 
-		public function Listar_Detalle($idcompra)
+		public static function Listar_Detalle($idcompra)
 		{
 			$dbconec = Conexion::Conectar();
 
@@ -141,7 +141,7 @@
 			}
 		}
 
-		public function Listar_Info($idcompra)
+		public static function Listar_Info($idcompra)
 		{
 			$dbconec = Conexion::Conectar();
 
@@ -166,7 +166,7 @@
 			}
 		}
 
-		public function Listar_Historico($idproducto)
+		public static function Listar_Historico($idproducto)
 		{
 			$dbconec = Conexion::Conectar();
 
@@ -191,7 +191,7 @@
 			}
 		}
 
-		public function Reporte_Historico($idproducto)
+		public static function Reporte_Historico($idproducto)
 		{
 			$dbconec = Conexion::Conectar();
 
@@ -216,7 +216,7 @@
 			}
 		}
 
-		public function Reporte_Historico_Mas_Bajo($idproducto)
+		public static function Reporte_Historico_Mas_Bajo($idproducto)
 		{
 			$dbconec = Conexion::Conectar();
 
@@ -241,7 +241,7 @@
 			}
 		}
 
-		public function Count_Compras($criterio,$date,$date2)
+		public static function Count_Compras($criterio,$date,$date2)
 		{
 			$dbconec = Conexion::Conectar();
 
@@ -269,7 +269,7 @@
 		}
 
 
-		public function Insertar_Compra($fecha_compra, $idproveedor, $tipo_pago, $numero_comprobante, $tipo_comprobante, $fecha_comprobante,
+		public static function Insertar_Compra($fecha_compra, $idproveedor, $tipo_pago, $numero_comprobante, $tipo_comprobante, $fecha_comprobante,
 		$sumas, $iva, $exento, $retenido, $total, $sonletras)
 		{
 			$dbconec = Conexion::Conectar();
@@ -315,7 +315,7 @@
 
 		}
 
-		public function Anular_Compra($idcompra)
+		public static function Anular_Compra($idcompra)
 		{
 			$dbconec = Conexion::Conectar();
 			$response = [];
@@ -345,7 +345,7 @@
 
 		}
 
-		public function Insertar_DetalleCompra($idproducto, $cantidad, $precio_unitario, $exento, $fecha_vence, $importe){
+		public static function Insertar_DetalleCompra($idproducto, $cantidad, $precio_unitario, $exento, $fecha_vence, $importe){
 
 			try {
 

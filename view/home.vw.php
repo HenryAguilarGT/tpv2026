@@ -2,6 +2,22 @@
 
 
 	$objDashboard =  new Dashboard();
+	$moneda = '';
+	$dashboardDefaults = [
+		'compras_mes' => 0.0,
+		'ventas_dia' => 0.0,
+		'inversion_stock' => 0.0,
+		'proveedores' => 0.0,
+		'marcas' => 0.0,
+		'presentaciones' => 0.0,
+		'productos' => 0.0,
+		'dinero_caja' => 0.0,
+		'perecederos' => 0.0,
+		'a_vencer' => 0.0,
+		'clientes' => 0.0,
+		'creditos' => 0.0,
+	];
+	extract($dashboardDefaults);
 
 	$filas = $objDashboard->Datos_Paneles();
 
@@ -25,18 +41,9 @@
 	{
 		foreach ($filas as $row => $column)
 		{
-			$compras_mes = $column["compras_mes"];
-			$ventas_dia = $column["ventas_dia"];
-			$inversion_stock = $column["inversion_stock"];
-			$proveedores = $column["proveedores"];
-			$marcas = $column["marcas"];
-			$presentaciones = $column["presentaciones"];
-			$productos = $column["productos"];
-			$dinero_caja  = $column["dinero_caja"];
-			$perecederos  = $column["perecederos"];
-			$a_vencer  = $column["a_vencer"];
-			$clientes  = $column["clientes"];
-			$creditos  = $column["creditos"];
+			foreach ($dashboardDefaults as $metric => $default) {
+				$$metric = (float) ($column[$metric] ?? $default);
+			}
 		}
 	}
 

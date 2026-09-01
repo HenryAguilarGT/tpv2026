@@ -6,7 +6,7 @@
 	{
 
 
-		public function Ver_Moneda_Reporte(){
+		public static function Ver_Moneda_Reporte(){
 
 			$dbconec = Conexion::Conectar();
 
@@ -31,7 +31,7 @@
 
 		}
 
-		public function Listar_Ventas_Totales($criterio,$date,$date2,$estado)
+		public static function Listar_Ventas_Totales($criterio,$date,$date2,$estado)
 		{
 			$dbconec = Conexion::Conectar();
 
@@ -59,7 +59,7 @@
 			}
 		}
 
-		public function Listar_Ventas_Detalle($criterio,$date,$date2,$estado)
+		public static function Listar_Ventas_Detalle($criterio,$date,$date2,$estado)
 		{
 			$dbconec = Conexion::Conectar();
 
@@ -88,7 +88,7 @@
 		}
 
 
-		public function Listar_Ventas($criterio,$date,$date2,$estado)
+		public static function Listar_Ventas($criterio,$date,$date2,$estado)
 		{
 			$dbconec = Conexion::Conectar();
 
@@ -117,7 +117,7 @@
 		}
 
 
-		public function Imprimir_Ticket_Venta($idventa)
+		public static function Imprimir_Ticket_Venta($idventa)
 		{
 			$dbconec = Conexion::Conectar();
 
@@ -142,7 +142,7 @@
 			}
 		}
 
-		public function Imprimir_Factura_DetalleVenta($idventa)
+		public static function Imprimir_Factura_DetalleVenta($idventa)
 		{
 			$dbconec = Conexion::Conectar();
 
@@ -167,7 +167,7 @@
 			}
 		}   
 
-		public function Imprimir_Ticket_DetalleVenta($idventa)
+		public static function Imprimir_Ticket_DetalleVenta($idventa)
 		{
 			$dbconec = Conexion::Conectar();
 
@@ -192,7 +192,7 @@
 			}
 		}
 
-		public function Imprimir_Corte_Z_Dia($date)
+		public static function Imprimir_Corte_Z_Dia($date)
 		{
 			$dbconec = Conexion::Conectar();
 
@@ -217,7 +217,7 @@
 			}
 		}
 
-		public function Imprimir_Corte_Z_Mes($date)
+		public static function Imprimir_Corte_Z_Mes($date)
 		{
 			$dbconec = Conexion::Conectar();
 
@@ -241,7 +241,7 @@
 				echo '<span class="label label-danger label-block">ERROR AL CARGAR LOS DATOS, PRESIONE F5</span>';
 			}
 		}
-		public function Listar_Detalle($idventa)
+		public static function Listar_Detalle($idventa)
 		{
 			$dbconec = Conexion::Conectar();
 
@@ -266,7 +266,7 @@
 			}
 		}
 
-		public function Listar_Info($idventa)
+		public static function Listar_Info($idventa)
 		{
 			$dbconec = Conexion::Conectar();
 
@@ -291,7 +291,7 @@
 			}
 		}
 
-		public function Count_Ventas($criterio,$date,$date2)
+		public static function Count_Ventas($criterio,$date,$date2)
 		{
 			$dbconec = Conexion::Conectar();
 
@@ -318,7 +318,7 @@
 			}
 		}
 
-		 public function Autocomplete_Producto($search){
+		 public static function Autocomplete_Producto($search){
 
 			try {
 
@@ -373,7 +373,7 @@
 		  }
 
 
-			public function Fechas_Vencimiento($idproducto){
+			public static function Fechas_Vencimiento($idproducto){
 
 				try {
 
@@ -391,7 +391,7 @@
 
 			}
 
-		public function Listar_Clientes()
+		public static function Listar_Clientes()
 		{
 			$dbconec = Conexion::Conectar();
 
@@ -415,7 +415,7 @@
 			}
 		}
 
-		public function Listar_Comprobantes()
+		public static function Listar_Comprobantes()
 		{
 			$dbconec = Conexion::Conectar();
 
@@ -439,7 +439,7 @@
 			}
 		}
 
-		public function Listar_Empresas()
+		public static function Listar_Empresas()
 		{
 			$dbconec = Conexion::Conectar();
 
@@ -463,7 +463,7 @@
 			}
 		}
 
-		public function Insertar_Venta($tipo_pago, $tipo_comprobante,
+		public static function Insertar_Venta($tipo_pago, $tipo_comprobante,
 		$sumas, $iva, $exento, $retenido, $descuento, $total, $sonletras, $pago_efectivo, $pago_tarjeta, $numero_tarjeta,
 		$tarjeta_habiente, $cambio, $estado, $idcliente, $idusuario)
 		{
@@ -519,7 +519,7 @@
 		}
 
 
-		public function Anular_Venta($idventa)
+		public static function Anular_Venta($idventa)
 		{
 			$dbconec = Conexion::Conectar();
 			$response = [];
@@ -550,7 +550,7 @@
 		}
 
 
-		public function Finalizar_Venta($idventa)
+		public static function Finalizar_Venta($idventa)
 		{
 			$dbconec = Conexion::Conectar();
 			$response = [];
@@ -580,7 +580,7 @@
 
 		}
 
-		public function Insertar_DetalleVenta($idproducto, $cantidad, $precio_unitario, $exento, $descuento, $fecha_vence, $importe){
+		public static function Insertar_DetalleVenta($idproducto, $cantidad, $precio_unitario, $exento, $descuento, $fecha_vence, $importe){
 
 			try {
 

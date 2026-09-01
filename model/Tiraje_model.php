@@ -4,7 +4,7 @@
 
 	class TirajeModel extends Conexion
 	{
-		public function Listar_Tirajes()
+		public static function Listar_Tirajes()
 		{
 			$dbconec = Conexion::Conectar();
 
@@ -28,7 +28,7 @@
 			}
 		}
 
-		public function Listar_Comprobantes()
+		public static function Listar_Comprobantes()
 		{
 			$dbconec = Conexion::Conectar();
 
@@ -53,7 +53,7 @@
 		}
 
 
-		public function Insertar_Tiraje($fecha_resolucion, $numero_resolucion, $serie, $desde, $hasta, $disponibles, $idcomprobante)
+		public static function Insertar_Tiraje($fecha_resolucion, $numero_resolucion, $serie, $desde, $hasta, $disponibles, $idcomprobante)
 		{
 			$dbconec = Conexion::Conectar();
 			try 
@@ -93,7 +93,7 @@
 
 		}
 
-		public function Editar_Tiraje($idtiraje, $fecha_resolucion, $numero_resolucion, $serie, $desde, $hasta, $disponibles, $idcomprobante)
+		public static function Editar_Tiraje($idtiraje, $fecha_resolucion, $numero_resolucion, $serie, $desde, $hasta, $disponibles, $idcomprobante)
 		{
 			$dbconec = Conexion::Conectar();
 			try 

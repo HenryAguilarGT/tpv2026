@@ -4,7 +4,7 @@
 
 	class MarcaModel extends Conexion
 	{
-		public function Listar_Marcas()
+		public static function Listar_Marcas()
 		{
 			$dbconec = Conexion::Conectar();
 
@@ -28,7 +28,7 @@
 			}
 		}
 
-		public function Insertar_Marca($marca)
+		public static function Insertar_Marca($marca)
 		{
 			$dbconec = Conexion::Conectar();
 			try 
@@ -61,7 +61,7 @@
 
 		}
 
-		public function Editar_Marca($idmarca,$marca,$estado)
+		public static function Editar_Marca($idmarca,$marca,$estado)
 		{
 			$dbconec = Conexion::Conectar();
 			try 

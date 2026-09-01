@@ -4,7 +4,7 @@
 
 	class ClienteModel extends Conexion
 	{
-		public function Listar_Clientes()
+		public static function Listar_Clientes()
 		{
 			$dbconec = Conexion::Conectar();
 
@@ -28,7 +28,7 @@
 			}
 		}
 
-		public function Listar_Clientes_Activos()
+		public static function Listar_Clientes_Activos()
 		{
 			$dbconec = Conexion::Conectar();
 
@@ -52,7 +52,7 @@
 			}
 		}
 
-		public function Listar_Clientes_Inactivos()
+		public static function Listar_Clientes_Inactivos()
 		{
 			$dbconec = Conexion::Conectar();
 
@@ -76,7 +76,7 @@
 			}
 		}
 
-		public function Ver_Limite_Credito($idcliente){
+		public static function Ver_Limite_Credito($idcliente){
 
 			$dbconec = Conexion::Conectar();
 			try {
@@ -102,7 +102,7 @@
 		}
 
 
-		public function Insertar_Cliente($nombre_cliente, $numero_nit, $numero_nrc, $direccion,
+		public static function Insertar_Cliente($nombre_cliente, $numero_nit, $numero_nrc, $direccion,
 		$numero_telefono, $email, $giro, $limite_credito)
 		{
 			$dbconec = Conexion::Conectar();
@@ -144,7 +144,7 @@
 
 		}
 
-		public function Editar_Cliente($idcliente, $nombre_cliente, $numero_nit, $numero_nrc, $direccion,
+		public static function Editar_Cliente($idcliente, $nombre_cliente, $numero_nit, $numero_nrc, $direccion,
 		$numero_telefono, $email, $giro, $limite_credito, $estado)
 		{
 			$dbconec = Conexion::Conectar();

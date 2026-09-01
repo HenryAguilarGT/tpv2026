@@ -4,7 +4,7 @@
 
 	class PresentacionModel extends Conexion
 	{
-		public function Listar_Presentaciones()
+		public static function Listar_Presentaciones()
 		{
 			$dbconec = Conexion::Conectar();
 
@@ -28,7 +28,7 @@
 			}
 		}
 
-		public function Insertar_Presentacion($presentacion,$siglas)
+		public static function Insertar_Presentacion($presentacion,$siglas)
 		{
 			$dbconec = Conexion::Conectar();
 			try 
@@ -62,7 +62,7 @@
 
 		}
 
-		public function Editar_Presentacion($idpresentacion,$presentacion,$siglas,$estado)
+		public static function Editar_Presentacion($idpresentacion,$presentacion,$siglas,$estado)
 		{
 			$dbconec = Conexion::Conectar();
 			try 

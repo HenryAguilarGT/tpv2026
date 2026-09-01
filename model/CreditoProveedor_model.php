@@ -5,7 +5,7 @@
 	class CreditoProveedorModel extends Conexion
 	{
 
-		public function Imprimir_Ticket_Abono_Proveedor($idabono)
+		public static function Imprimir_Ticket_Abono_Proveedor($idabono)
 		{
 			$dbconec = Conexion::Conectar();
 
@@ -31,7 +31,7 @@
 		}
 
 
-		public function Listar_Creditos_Proveedor($criterio)
+		public static function Listar_Creditos_Proveedor($criterio)
 		{
 			$dbconec = Conexion::Conectar();
 
@@ -56,7 +56,7 @@
 			}
 		}
 
-		public function Listar_Creditos_Espc_Proveedor($criterio)
+		public static function Listar_Creditos_Espc_Proveedor($criterio)
 		{
 			$dbconec = Conexion::Conectar();
 
@@ -82,7 +82,7 @@
 		}
 
 
-    public function Listar_Abonos_Credito_Proveedor($criterio)
+    public static function Listar_Abonos_Credito_Proveedor($criterio)
     {
       $dbconec = Conexion::Conectar();
 
@@ -107,7 +107,7 @@
       }
     }
 
-		public function Reporte_Abonos_Proveedor($fecha,$fecha2)
+		public static function Reporte_Abonos_Proveedor($fecha,$fecha2)
 		{
 			$dbconec = Conexion::Conectar();
 
@@ -133,7 +133,7 @@
 			}
 		}
 
-    public function Listar_Abonos_Proveedor_All()
+    public static function Listar_Abonos_Proveedor_All()
     {
       $dbconec = Conexion::Conectar();
 
@@ -157,7 +157,7 @@
       }
     }
 
-		public function Listar_Detalle($idcompra)
+		public static function Listar_Detalle($idcompra)
 		{
 			$dbconec = Conexion::Conectar();
 
@@ -182,7 +182,7 @@
 			}
 		}
 
-		public function Listar_Info($idcompra)
+		public static function Listar_Info($idcompra)
 		{
 			$dbconec = Conexion::Conectar();
 
@@ -207,7 +207,7 @@
 			}
 		}
 
-    public function Ver_Restante_Proveedor($idcredito){
+    public static function Ver_Restante_Proveedor($idcredito){
 
       $dbconec = Conexion::Conectar();
       try {
@@ -233,7 +233,7 @@
     }
 
 
-    		public function Count_Creditos_Proveedor()
+    		public static function Count_Creditos_Proveedor()
     		{
     			$dbconec = Conexion::Conectar();
 
@@ -260,7 +260,7 @@
 
 
 
-    public function Editar_Credito_Proveedor($id,$nombre,$fecha,$monto,$abonado,$restante,$estado)
+    public static function Editar_Credito_Proveedor($id,$nombre,$fecha,$monto,$abonado,$restante,$estado)
     {
       $dbconec = Conexion::Conectar();
       try
@@ -296,7 +296,7 @@
 
     }
 
-    public function Insertar_Abono_Proveedor($idcredito, $monto, $idusuario)
+    public static function Insertar_Abono_Proveedor($idcredito, $monto, $idusuario)
     {
       $dbconec = Conexion::Conectar();
       try
@@ -331,7 +331,7 @@
 
     }
 
-    public function Editar_Abono_Proveedor($idabono,$fecha_abono,$monto_abono)
+    public static function Editar_Abono_Proveedor($idabono,$fecha_abono,$monto_abono)
     {
       $dbconec = Conexion::Conectar();
       try
@@ -363,7 +363,7 @@
     }
 
 
-		public function Borrar_Abono_Proveedor($idabono)
+		public static function Borrar_Abono_Proveedor($idabono)
 		{
 			$dbconec = Conexion::Conectar();
 			$response = [];
@@ -394,7 +394,7 @@
 		}
 
 
-				public function Monto_Maximo_Proveedor($idcredito)
+				public static function Monto_Maximo_Proveedor($idcredito)
 				{
 					$dbconec = Conexion::Conectar();
 

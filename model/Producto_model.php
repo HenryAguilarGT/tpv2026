@@ -5,7 +5,7 @@
 	class ProductoModel extends Conexion
 	{
 
-		public function Print_Barcode($idproducto)
+		public static function Print_Barcode($idproducto)
 		{
 			$dbconec = Conexion::Conectar();
 
@@ -30,7 +30,7 @@
 			}
 		}
 
-		public function Listar_Productos()
+		public static function Listar_Productos()
 		{
 			$dbconec = Conexion::Conectar();
 
@@ -54,7 +54,7 @@
 			}
 		}
 
-		public function Listar_Productos_Activos()
+		public static function Listar_Productos_Activos()
 		{
 			$dbconec = Conexion::Conectar();
 
@@ -78,7 +78,7 @@
 			}
 		}
 
-		public function Listar_Productos_Inactivos()
+		public static function Listar_Productos_Inactivos()
 		{
 			$dbconec = Conexion::Conectar();
 
@@ -102,7 +102,7 @@
 			}
 		}
 
-		public function Listar_Productos_Agotados()
+		public static function Listar_Productos_Agotados()
 		{
 			$dbconec = Conexion::Conectar();
 
@@ -127,7 +127,7 @@
 		}
 
 
-		public function Listar_Productos_Vigentes()
+		public static function Listar_Productos_Vigentes()
 		{
 			$dbconec = Conexion::Conectar();
 
@@ -151,7 +151,7 @@
 			}
 		}
 
-		public function Listar_Perecederos()
+		public static function Listar_Perecederos()
 		{
 			$dbconec = Conexion::Conectar();
 
@@ -176,7 +176,7 @@
 		}
 
 
-		public function Listar_No_Perecederos()
+		public static function Listar_No_Perecederos()
 		{
 			$dbconec = Conexion::Conectar();
 
@@ -200,7 +200,7 @@
 			}
 		}
 
-		public function Listar_Proveedores()
+		public static function Listar_Proveedores()
 		{
 			$dbconec = Conexion::Conectar();
 
@@ -224,7 +224,7 @@
 			}
 		}
 
-		public function Listar_Categorias()
+		public static function Listar_Categorias()
 		{
 			$dbconec = Conexion::Conectar();
 
@@ -248,7 +248,7 @@
 			}
 		}
 
-		public function Listar_Marcas()
+		public static function Listar_Marcas()
 		{
 			$dbconec = Conexion::Conectar();
 
@@ -272,7 +272,7 @@
 			}
 		}
 
-		public function Listar_Presentaciones()
+		public static function Listar_Presentaciones()
 		{
 			$dbconec = Conexion::Conectar();
 
@@ -296,7 +296,7 @@
 			}
 		}
 
-		 public function Autocomplete_Producto($search){
+		 public static function Autocomplete_Producto($search){
 
 			try {
 
@@ -345,7 +345,7 @@
 
 		  }
 
-		public function Insertar_Producto($codigo_barra,$nombre_producto,$precio_compra,$precio_venta,
+		public static function Insertar_Producto($codigo_barra,$nombre_producto,$precio_compra,$precio_venta,
 		$precio_venta_mayoreo,$precio_venta_3,$stock,$stock_min,$idcategoria,$idmarca,$idpresentacion,$exento,$inventariable,$perecedero)
 		{
 			$dbconec = Conexion::Conectar();
@@ -398,7 +398,7 @@
 
 		}
 
-		public function Editar_Producto($idproducto, $codigo_barra,$nombre_producto,$precio_compra,$precio_venta,$precio_venta_mayoreo,$precio_venta_3,$stock_min,
+		public static function Editar_Producto($idproducto, $codigo_barra,$nombre_producto,$precio_compra,$precio_venta,$precio_venta_mayoreo,$precio_venta_3,$stock_min,
 		$idcategoria,$idmarca,$idpresentacion,$estado,$exento,$inventariable,$perecedero)
 		{
 			$dbconec = Conexion::Conectar();

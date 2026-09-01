@@ -4,7 +4,7 @@
 
 	class InventarioModel extends Conexion
 	{
-		public function Listar_Kardex($mes)
+		public static function Listar_Kardex($mes)
 		{
 			$dbconec = Conexion::Conectar();
 
@@ -29,7 +29,7 @@
 			}
 		}
 
-		public function Listar_Entradas($mes)
+		public static function Listar_Entradas($mes)
 		{
 			$dbconec = Conexion::Conectar();
 
@@ -54,7 +54,7 @@
 			}
 		}
 
-		public function Listar_Salidas($mes)
+		public static function Listar_Salidas($mes)
 		{
 			$dbconec = Conexion::Conectar();
 
@@ -81,7 +81,7 @@
 
 
 
-		public function Validar_Inventario()
+		public static function Validar_Inventario()
 		{
 			$dbconec = Conexion::Conectar();
 			try
@@ -125,7 +125,7 @@
 		}
 
 
-		public function Abrir_Inventario()
+		public static function Abrir_Inventario()
 		{
 			$dbconec = Conexion::Conectar();
 			try
@@ -167,7 +167,7 @@
 
 		}
 
-		public function Cerrar_Inventario()
+		public static function Cerrar_Inventario()
 		{
 			$dbconec = Conexion::Conectar();
 			try
@@ -202,7 +202,7 @@
 
 		}
 
-		public function Insertar_Entrada($descripcion,$cantidad,$producto)
+		public static function Insertar_Entrada($descripcion,$cantidad,$producto)
 		{
 			$dbconec = Conexion::Conectar();
 			try
@@ -238,7 +238,7 @@
 		}
 
 
-		public function Insertar_Salida($descripcion,$cantidad,$producto)
+		public static function Insertar_Salida($descripcion,$cantidad,$producto)
 		{
 			$dbconec = Conexion::Conectar();
 			try
