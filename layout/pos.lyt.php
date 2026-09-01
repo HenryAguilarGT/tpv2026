@@ -15,6 +15,8 @@
 	<link href="web/assets/css/core.css" rel="stylesheet" type="text/css">
 	<link href="web/assets/css/components.css" rel="stylesheet" type="text/css">
 	<link href="web/assets/css/colors.css" rel="stylesheet" type="text/css">
+	<link href="web/assets/css/chrome-theme.css" rel="stylesheet" type="text/css">
+	<script type="text/javascript" src="web/custom-js/chrome-theme.js"></script>
 
 	<link rel="icon" type="image/png" href="web/assets/images/pos.png"/>
 	<link rel="shortcut icon" href="web/assets/images/EasyPOS.ico">
@@ -90,6 +92,7 @@
 			<p class="navbar-text"><span class="label bg-success">En Linea</span></p>
 
 			<ul class="nav navbar-nav navbar-right">
+				<li class="chrome-theme-toggle"><a href="#" id="chrome-theme-toggle" aria-label="Cambiar tema"><i class="icon-sun3"></i></a></li>
 				<li class="dropdown dropdown-user">
 					<a class="dropdown-toggle" data-toggle="dropdown">
 						<span><?php echo $usuario ?></span>
