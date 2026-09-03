@@ -168,9 +168,9 @@
     $pdf->Cell(95,5,'DIAGNOSTICO',1,0,'C',1);
     $pdf->SetFillColor(255,255,255);
     $pdf->setXY(10,$get_Y + 15);
-    $pdf->MultiCell(95, 4.2, utf8_decode($observaciones), 1,'C',0 ,1);
+    $pdf->MultiCell(95, 4.2, iconv('UTF-8', 'Windows-1252//TRANSLIT', $observaciones), 1,'C',0 ,1);
     $pdf->setXY(115,$get_Y + 15);
-    $pdf->MultiCell(95, 4.2, utf8_decode($diagnostico), 1,'C',0 ,1);
+    $pdf->MultiCell(95, 4.2, iconv('UTF-8', 'Windows-1252//TRANSLIT', $diagnostico), 1,'C',0 ,1);
     $get_Y2 = $pdf->GetY();
     $pdf->Ln(15);
 
@@ -179,8 +179,8 @@
       $pdf->Text(60,$get_Y2 + 19,'NOTAS IMPORTANTES');
       $pdf->SetFont('Arial','',8.5);
       $pdf->Text(15,$get_Y2 + 24,'1 - PRECIOS SUJETOS EN '.strtoupper($moneda));
-      $pdf->Text(15,$get_Y2 + 28,utf8_decode('2 - Despues de dos meses no se aceptan reclamos por los articulos reparados'));
-      $pdf->Text(15,$get_Y2 + 32,utf8_decode('que no se han retirado. Toda reparacion tiene un mes de garantia'));
+      $pdf->Text(15,$get_Y2 + 28,iconv('UTF-8', 'Windows-1252//TRANSLIT', '2 - Despues de dos meses no se aceptan reclamos por los articulos reparados'));
+      $pdf->Text(15,$get_Y2 + 32,iconv('UTF-8', 'Windows-1252//TRANSLIT', 'que no se han retirado. Toda reparacion tiene un mes de garantia'));
       $pdf->setX(154);
       $pdf->SetFillColor(172,172,172);
       $pdf->SetFont('Arial','B',8.5);
@@ -219,11 +219,13 @@
 
       $pdf->Output('I','Boleta_'.$numero_orden.'.pdf');
 
-  } catch (Exception $e) {
-
-    $pdf->Text(22.8, 5, 'ERROR AL IMPRIMIR COTIZACION');
-    $pdf->Output('I','COTIZACION_ERROR.pdf',true);
-
+  } catch (Throwable $e) {
+    error_log('Error al imprimir boleta de taller: '.$e->getMessage());
+    if (!headers_sent()) {
+      http_response_code(500);
+      header('Content-Type: text/plain; charset=UTF-8');
+    }
+    echo 'No se pudo generar la boleta de taller.';
   }
 
  ?>

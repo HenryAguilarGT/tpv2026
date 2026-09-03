@@ -127,8 +127,9 @@
 		$pdf->Text(19, $get_Y+62, 'GRACIAS POR SU COMPRA');
 		$pdf->SetFont('Arial','BI',8.5);
 		$pdf->setXY(6,$get_Y + 65);
-    $pdf->MultiCell(65, 4.2, utf8_decode('* Recuerde que tiene un total de: '.$diferencia.' dias (hasta el '.$fecha_limite_retiro.'),
-		para poder saldar su apartado. De caso contrario este quedara anulado y el producto puede agotarse en existencias *'), 0,'C',0 ,1);
+    $pdf->MultiCell(65, 4.2, iconv('UTF-8', 'Windows-1252//TRANSLIT', '* Recuerde que tiene un total de: '.$diferencia.' dias (hasta el '.$fecha_limite_retiro.'),
+		para poder saldar su apartado. De caso contrario este quedara anulado y el producto puede agotarse en existencias *',
+		), 0,'C',0 ,1);
 		$pdf->SetFillColor(0,0,0);
 		$pdf->SetFont('Arial','B',8.5);
 		$pdf->setX(11);
@@ -144,11 +145,13 @@
 
 
 	$pdf->Output('','TicketApartado_'.$numero_apartado.'.pdf',true);
-	} catch (Exception $e) {
-
-		$pdf->Text(22.8, 5, 'ERROR AL IMPRIMIR TICKET');
-		$pdf->Output('I','Ticket_ERROR.pdf',true);
-
+	} catch (Throwable $e) {
+		error_log('Error al imprimir ticket de apartado: '.$e->getMessage());
+		if (!headers_sent()) {
+			http_response_code(500);
+			header('Content-Type: text/plain; charset=UTF-8');
+		}
+		echo 'No se pudo generar el ticket de apartado.';
 	}
 
 

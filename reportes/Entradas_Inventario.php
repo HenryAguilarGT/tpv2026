@@ -12,8 +12,9 @@ class PDF extends FPDF
              $meses = ["Enero","Febrero","Marzo","Abril","Mayo","Junio","Julio","Agosto",
             "Septiembre","Octubre","Noviembre","Diciembre"];
 
-             $mes = isset($_GET['mes']) ? $_GET['mes'] : '';
-             $ano = substr($mes,3,4);
+             $fechaReporte = DateTime::createFromFormat('!m/Y', $_GET['mes'] ?? '');
+             $numeroMes = $fechaReporte ? (int) $fechaReporte->format('n') : (int) date('n');
+             $ano = $fechaReporte ? $fechaReporte->format('Y') : date('Y');
             // Logo
             //  $this->Image('logo.png',10,6,30);
             // Arial bold 15
@@ -21,7 +22,7 @@ class PDF extends FPDF
             // Move to the right
             $this->Cell(103);
             // Title
-            $this->Cell(105,10,'ENTRADAS DE PRODUCTOS DEL MES DE '.strtoupper($meses[date($mes)-1].' del '.$ano),0,0,'C');
+             $this->Cell(105,10,'ENTRADAS DE PRODUCTOS DEL MES DE '.strtoupper($meses[$numeroMes - 1].' del '.$ano),0,0,'C');
 
             // Line break
             $this->Ln(20);
@@ -42,23 +43,26 @@ class PDF extends FPDF
     }
 }
 
+try {
     require_once(__DIR__ . '/../config/autoload.php');
 
 
     $objInventario =  new Inventario();
 
-    $mes = isset($_GET['mes']) ? $_GET['mes'] : '';
-    $mes = DateTime::createFromFormat('m/Y', $mes)->format('Y-m');
+    $fechaReporte = DateTime::createFromFormat('!m/Y', $_GET['mes'] ?? '');
+    if (!$fechaReporte || $fechaReporte->format('m/Y') !== ($_GET['mes'] ?? '')) {
+        throw new InvalidArgumentException('El mes del reporte no es valido.');
+    }
+    $mes = $fechaReporte->format('Y-m');
 
     $listado = $objInventario->Listar_Entradas($mes);
 
     $meses = ["Enero","Febrero","Marzo","Abril","Mayo","Junio","Julio","Agosto",
     "Septiembre","Octubre","Noviembre","Diciembre"];
 
-    $mes_actual = strtoupper($meses[date(substr($mes, 5,6))-1]);
-    $ano = substr($mes, 0,4);
+    $mes_actual = strtoupper($meses[(int) $fechaReporte->format('n') - 1]);
+    $ano = $fechaReporte->format('Y');
 
-try {
     // Instanciation of inherited class
     $pdf = new PDF('L','mm',[216,330]);
     $pdf->AliasNbPages();
@@ -122,16 +126,13 @@ try {
 
 
 
-} catch (Exception $e) {
-
-    // Instanciation of inherited class
-    $pdf = new PDF();
-    $pdf->AliasNbPages();
-    $pdf->AddPage('L','Letter');
-    $pdf->Text(50,50,'ERROR AL IMPRIMIR');
-    $pdf->SetFont('Times','',12);
-    $pdf->Output();
-    
+} catch (Throwable $e) {
+    error_log('Error al imprimir reporte de entradas: '.$e->getMessage());
+    if (!headers_sent()) {
+        http_response_code(500);
+        header('Content-Type: text/plain; charset=UTF-8');
+    }
+    echo 'No se pudo generar el reporte de entradas.';
 }
 
 ?>

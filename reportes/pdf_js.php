@@ -8,7 +8,7 @@ class PDF_JavaScript extends FPDF {
 
     function IncludeJS($script, $isUTF8=false) {
         if(!$isUTF8)
-            $script=utf8_encode($script);
+            $script=iconv('ISO-8859-1', 'UTF-8//TRANSLIT', $script);
         $this->javascript=$script;
     }
 
