@@ -463,6 +463,326 @@
 			}
 		}
 
+		/**
+		 * Registra una venta completa usando una sola conexion y transaccion.
+		 *
+		 * Este flujo evita los SELECT MAX(idventa) de los procedimientos
+		 * historicos y devuelve el id exacto generado por MySQL.
+		 */
+		public static function Registrar_Venta_Completa(array $venta, array $detalles)
+		{
+			$dbconec = Conexion::Conectar();
+			$lockAdquirido = false;
+
+			try {
+				if (!$dbconec instanceof PDO) {
+					throw new RuntimeException('No fue posible conectar con la base de datos');
+				}
+
+				$stmtLock = $dbconec->query("SELECT GET_LOCK('tpv20_registrar_venta', 10)");
+				$lockAdquirido = ((int) $stmtLock->fetchColumn() === 1);
+				if (!$lockAdquirido) {
+					throw new RuntimeException('La caja esta ocupada procesando otra venta');
+				}
+
+				$dbconec->beginTransaction();
+
+				$stmtTiraje = $dbconec->prepare(
+					'SELECT t.idtiraje, t.hasta, t.disponibles, c.nombre_comprobante
+					   FROM tiraje_comprobante t
+					   JOIN comprobante c ON c.idcomprobante = t.idcomprobante
+					  WHERE t.idcomprobante = :idcomprobante AND c.estado = 1
+					  FOR UPDATE'
+				);
+				$stmtTiraje->execute([':idcomprobante' => $venta['tipo_comprobante']]);
+				$tiraje = $stmtTiraje->fetch(PDO::FETCH_ASSOC);
+
+				if (!$tiraje || (int) $tiraje['disponibles'] <= 0) {
+					throw new RuntimeException('No hay comprobantes disponibles para esta venta');
+				}
+
+				$numeroComprobante = ((int) $tiraje['hasta'] - (int) $tiraje['disponibles']) + 1;
+				$idcliente = !empty($venta['idcliente']) ? (int) $venta['idcliente'] : null;
+
+				$stmtVenta = $dbconec->prepare(
+					'INSERT INTO venta (
+						fecha_venta, tipo_pago, numero_comprobante, tipo_comprobante,
+						modo_facturacion, fel_estado, sumas, iva, exento, retenido,
+						descuento, total, sonletras, pago_efectivo, pago_tarjeta,
+						numero_tarjeta, tarjeta_habiente, cambio, estado,
+						idcliente, idusuario
+					) VALUES (
+						NOW(), :tipo_pago, :numero_comprobante, :tipo_comprobante,
+						:modo_facturacion, :fel_estado, :sumas, :iva, :exento,
+						:retenido, :descuento, :total, :sonletras, :pago_efectivo,
+						:pago_tarjeta, :numero_tarjeta, :tarjeta_habiente, :cambio,
+						:estado, :idcliente, :idusuario
+					)'
+				);
+				$stmtVenta->execute([
+					':tipo_pago' => $venta['tipo_pago'],
+					':numero_comprobante' => $numeroComprobante,
+					':tipo_comprobante' => $venta['tipo_comprobante'],
+					':modo_facturacion' => $venta['modo_facturacion'],
+					':fel_estado' => $venta['modo_facturacion'] === 'FEL' ? 'PENDIENTE' : 'NO_APLICA',
+					':sumas' => $venta['sumas'],
+					':iva' => $venta['iva'],
+					':exento' => $venta['exento'],
+					':retenido' => $venta['retenido'],
+					':descuento' => $venta['descuento'],
+					':total' => $venta['total'],
+					':sonletras' => $venta['sonletras'],
+					':pago_efectivo' => $venta['estado'] === 1 ? $venta['pago_efectivo'] : 0,
+					':pago_tarjeta' => $venta['estado'] === 1 ? $venta['pago_tarjeta'] : 0,
+					':numero_tarjeta' => $venta['estado'] === 1 ? $venta['numero_tarjeta'] : null,
+					':tarjeta_habiente' => $venta['estado'] === 1 ? $venta['tarjeta_habiente'] : null,
+					':cambio' => $venta['estado'] === 1 ? $venta['cambio'] : 0,
+					':estado' => $venta['estado'],
+					':idcliente' => $idcliente,
+					':idusuario' => $venta['idusuario'],
+				]);
+
+				$idventa = (int) $dbconec->lastInsertId();
+				if ($idventa <= 0) {
+					throw new RuntimeException('MySQL no devolvio el identificador de la venta');
+				}
+
+				$stmtTirajeUpdate = $dbconec->prepare(
+					'UPDATE tiraje_comprobante
+					    SET disponibles = disponibles - 1
+					  WHERE idtiraje = :idtiraje AND disponibles > 0'
+				);
+				$stmtTirajeUpdate->execute([':idtiraje' => $tiraje['idtiraje']]);
+
+				if ($venta['estado'] === 1 && in_array($venta['tipo_pago'], ['EFECTIVO', 'EFECTIVO Y TARJETA'], true)) {
+					$stmtCaja = $dbconec->query(
+						'SELECT idcaja FROM caja WHERE DATE(fecha_apertura) = CURDATE() AND estado = 1 FOR UPDATE'
+					);
+					$idcaja = $stmtCaja->fetchColumn();
+					if (!$idcaja) {
+						throw new RuntimeException('Debe abrir la caja antes de registrar la venta');
+					}
+
+					$montoCaja = $venta['tipo_pago'] === 'EFECTIVO'
+						? $venta['total']
+						: $venta['pago_efectivo'];
+					$descripcion = 'POR VENTA ' . trim($tiraje['nombre_comprobante']) . ' # ' . $numeroComprobante;
+					$stmtMovimiento = $dbconec->prepare(
+						'INSERT INTO caja_movimiento
+						 (idcaja, tipo_movimiento, monto_movimiento, descripcion_movimiento, fecha_movimiento)
+						 VALUES (:idcaja, 1, :monto, :descripcion, CURDATE())'
+					);
+					$stmtMovimiento->execute([
+						':idcaja' => $idcaja,
+						':monto' => $montoCaja,
+						':descripcion' => $descripcion,
+					]);
+				}
+
+				if ($venta['estado'] === 2) {
+					if (!$idcliente) {
+						throw new RuntimeException('Una venta al credito requiere un cliente');
+					}
+					$stmtNumeroVenta = $dbconec->prepare('SELECT numero_venta FROM venta WHERE idventa = :idventa');
+					$stmtNumeroVenta->execute([':idventa' => $idventa]);
+					$numeroVenta = (string) $stmtNumeroVenta->fetchColumn();
+					$stmtCredito = $dbconec->prepare(
+						'INSERT INTO credito
+						 (idventa, nombre_credito, fecha_credito, monto_credito,
+						  monto_abonado, monto_restante, idcliente)
+						 VALUES (:idventa, :nombre, NOW(), :monto, 0.00, :restante, :idcliente)'
+					);
+					$stmtCredito->execute([
+						':idventa' => $idventa,
+						':nombre' => 'POR VENTA # ' . $numeroVenta,
+						':monto' => $venta['total'],
+						':restante' => $venta['total'],
+						':idcliente' => $idcliente,
+					]);
+				}
+
+				foreach ($detalles as $detalle) {
+					self::insertarDetalleSeguro($dbconec, $idventa, $numeroComprobante, $tiraje['nombre_comprobante'], $detalle);
+				}
+
+				if ($venta['modo_facturacion'] === 'FEL') {
+					$stmtConfigFel = $dbconec->query(
+						"SELECT fc.idfelconfiguracion
+						   FROM fel_configuracion fc
+						   JOIN parametro p ON p.idparametro = fc.idparametro
+						  WHERE fc.proveedor = 'ECOFACTURA' AND fc.activo = 1
+						    AND p.fel_habilitado = 1
+						  ORDER BY fc.idfelconfiguracion DESC LIMIT 1 FOR UPDATE"
+					);
+					$idConfigFel = $stmtConfigFel->fetchColumn();
+					if (!$idConfigFel) {
+						throw new RuntimeException('FEL no tiene una configuracion activa');
+					}
+
+					$requestId = self::generarUuidV4();
+					$numeroTransaccion = 'V' . $idventa . '-' . date('YmdHis');
+					$stmtDocumentoFel = $dbconec->prepare(
+						"INSERT INTO fel_documento
+						 (idventa, idfelconfiguracion, proveedor, tipo_documento,
+						  request_id, numero_transaccion, estado, fecha_creacion)
+						 VALUES (:idventa, :config, 'ECOFACTURA', 'FACT',
+						  :request_id, :transaccion, 'PENDIENTE', NOW())"
+					);
+					$stmtDocumentoFel->execute([
+						':idventa' => $idventa,
+						':config' => $idConfigFel,
+						':request_id' => $requestId,
+						':transaccion' => $numeroTransaccion,
+					]);
+				}
+
+				$dbconec->commit();
+				$dbconec->query("SELECT RELEASE_LOCK('tpv20_registrar_venta')");
+
+				return [
+					'status' => 'success',
+					'message' => 'Venta registrada correctamente',
+					'idventa' => $idventa,
+					'numero_comprobante' => $numeroComprobante,
+					'fel_estado' => $venta['modo_facturacion'] === 'FEL' ? 'PENDIENTE' : 'NO_APLICA',
+				];
+			} catch (Throwable $e) {
+				if ($dbconec instanceof PDO && $dbconec->inTransaction()) {
+					$dbconec->rollBack();
+				}
+				if ($lockAdquirido && $dbconec instanceof PDO) {
+					$dbconec->query("SELECT RELEASE_LOCK('tpv20_registrar_venta')");
+				}
+				error_log('ERROR REGISTRANDO VENTA: ' . $e->getMessage());
+				return [
+					'status' => 'error',
+					'message' => $e instanceof RuntimeException
+						? $e->getMessage()
+						: 'No fue posible registrar la venta',
+				];
+			}
+		}
+
+		private static function generarUuidV4(): string
+		{
+			$bytes = random_bytes(16);
+			$bytes[6] = chr((ord($bytes[6]) & 0x0f) | 0x40);
+			$bytes[8] = chr((ord($bytes[8]) & 0x3f) | 0x80);
+			$hex = bin2hex($bytes);
+			return substr($hex, 0, 8) . '-' . substr($hex, 8, 4) . '-'
+				. substr($hex, 12, 4) . '-' . substr($hex, 16, 4) . '-'
+				. substr($hex, 20);
+		}
+
+		private static function insertarDetalleSeguro(PDO $dbconec, int $idventa, int $numeroComprobante, string $comprobante, array $detalle): void
+		{
+			$stmtProducto = $dbconec->prepare(
+				'SELECT idproducto, nombre_producto, precio_compra, stock, inventariable, perecedero
+				   FROM producto WHERE idproducto = :idproducto AND estado = 1 FOR UPDATE'
+			);
+			$stmtProducto->execute([':idproducto' => $detalle['idproducto']]);
+			$producto = $stmtProducto->fetch(PDO::FETCH_ASSOC);
+			if (!$producto) {
+				throw new RuntimeException('Uno de los productos ya no esta disponible');
+			}
+
+			$cantidad = (float) $detalle['cantidad'];
+			if ($cantidad <= 0) {
+				throw new RuntimeException('La cantidad de un producto no es valida');
+			}
+			$inventariable = (int) $producto['inventariable'] === 1;
+			if ($inventariable && (float) $producto['stock'] < $cantidad) {
+				throw new RuntimeException('Stock insuficiente para ' . $producto['nombre_producto']);
+			}
+
+			$fechaVence = $detalle['fecha_vence'] ?: null;
+			if ($fechaVence === '2000-01-01') {
+				$fechaVence = null;
+			}
+
+			if ($inventariable && (int) $producto['perecedero'] === 1 && $fechaVence) {
+				$stmtPerecedero = $dbconec->prepare(
+					'SELECT cantidad_perecedero FROM perecedero
+					  WHERE idproducto = :idproducto AND fecha_vencimiento = :fecha AND estado = 1
+					  FOR UPDATE'
+				);
+				$stmtPerecedero->execute([':idproducto' => $detalle['idproducto'], ':fecha' => $fechaVence]);
+				$cantidadLote = $stmtPerecedero->fetchColumn();
+				if ($cantidadLote === false || (float) $cantidadLote < $cantidad) {
+					throw new RuntimeException('Existencia insuficiente en el lote de ' . $producto['nombre_producto']);
+				}
+			}
+
+			$stmtDetalle = $dbconec->prepare(
+				'INSERT INTO detalleventa
+				 (idventa, idproducto, cantidad, precio_unitario, fecha_vence, exento, descuento, importe)
+				 VALUES (:idventa, :idproducto, :cantidad, :precio, :fecha, :exento, :descuento, :importe)'
+			);
+			$stmtDetalle->execute([
+				':idventa' => $idventa,
+				':idproducto' => $detalle['idproducto'],
+				':cantidad' => $detalle['cantidad'],
+				':precio' => $detalle['precio_unitario'],
+				':fecha' => $fechaVence,
+				':exento' => $detalle['exento'],
+				':descuento' => $detalle['descuento'],
+				':importe' => $detalle['importe'],
+			]);
+
+			if (!$inventariable) {
+				return;
+			}
+
+			$costo = round($cantidad * (float) $producto['precio_compra'], 2);
+			$descripcion = 'POR VENTA ' . trim($comprobante) . ' # ' . $numeroComprobante;
+			$stmtSalida = $dbconec->prepare(
+				'INSERT INTO salida
+				 (mes_inventario, fecha_salida, descripcion_salida, cantidad_salida,
+				  precio_unitario_salida, costo_total_salida, idproducto, idventa)
+				 VALUES (DATE_FORMAT(CURDATE(), \'%Y-%m\'), CURDATE(), :descripcion,
+				  :cantidad, :precio_compra, :costo, :idproducto, :idventa)'
+			);
+			$stmtSalida->execute([
+				':descripcion' => $descripcion,
+				':cantidad' => $detalle['cantidad'],
+				':precio_compra' => $producto['precio_compra'],
+				':costo' => $costo,
+				':idproducto' => $detalle['idproducto'],
+				':idventa' => $idventa,
+			]);
+
+			$stmtInventario = $dbconec->prepare(
+				'UPDATE inventario SET saldo_final = saldo_final - :cantidad_saldo,
+				 salidas = COALESCE(salidas, 0) + :cantidad_salidas
+				 WHERE idproducto = :idproducto
+				   AND fecha_apertura = DATE_FORMAT(CURDATE(), \'%Y-%m-01\')
+				   AND fecha_cierre = LAST_DAY(CURDATE())'
+			);
+			$stmtInventario->execute([
+				':cantidad_saldo' => $detalle['cantidad'],
+				':cantidad_salidas' => $detalle['cantidad'],
+				':idproducto' => $detalle['idproducto'],
+			]);
+
+			$stmtStock = $dbconec->prepare('UPDATE producto SET stock = stock - :cantidad WHERE idproducto = :idproducto');
+			$stmtStock->execute([':cantidad' => $detalle['cantidad'], ':idproducto' => $detalle['idproducto']]);
+
+			if ((int) $producto['perecedero'] === 1 && $fechaVence) {
+				$stmtLote = $dbconec->prepare(
+					'UPDATE perecedero
+					    SET cantidad_perecedero = cantidad_perecedero - :cantidad,
+					        estado = IF(cantidad_perecedero - :cantidad_estado = 0, 2, estado)
+					  WHERE idproducto = :idproducto AND fecha_vencimiento = :fecha'
+				);
+				$stmtLote->execute([
+					':cantidad' => $detalle['cantidad'],
+					':cantidad_estado' => $detalle['cantidad'],
+					':idproducto' => $detalle['idproducto'],
+					':fecha' => $fechaVence,
+				]);
+			}
+		}
+
 		public static function Insertar_Venta($tipo_pago, $tipo_comprobante,
 		$sumas, $iva, $exento, $retenido, $descuento, $total, $sonletras, $pago_efectivo, $pago_tarjeta, $numero_tarjeta,
 		$tarjeta_habiente, $cambio, $estado, $idcliente, $idusuario)

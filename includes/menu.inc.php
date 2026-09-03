@@ -140,6 +140,7 @@
 							<ul>
                                                                 <li><a href="./?View=Monedas">Monedas</a></li>
 								<li><a href="./?View=Parametros">Datos de la empresa</a></li>
+								<li><a href="./?View=FEL-Configuracion">Configuración FEL</a></li>
 							</ul>
 						</li>
 						<!-- /Ajustes -->

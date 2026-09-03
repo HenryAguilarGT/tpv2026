@@ -94,6 +94,7 @@ $conf['Usuario'] = ['file' => 'usuario.vw.php'];
 
 // Ajustes
 $conf['Parametros'] = ['file' => 'parametros.vw.php'];
+$conf['FEL-Configuracion'] = ['file' => 'felconfig.vw.php'];
 $conf['Monedas'] = ['file' => 'monedas.vw.php'];
 $conf['Backup'] = ['file' => 'respaldos.vw.php'];
 $conf['Do-Backup'] = ['file' => 'makebu.vw.php'];

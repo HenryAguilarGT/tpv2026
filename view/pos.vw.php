@@ -2,6 +2,7 @@
 
 	$objProducto =  new Producto();
 	$objVenta = new Venta();
+	$felHabilitado = (new Fel())->Esta_Habilitado();
 
 ?>
 			 <div class="row">
@@ -112,6 +113,15 @@
 
 					    <form role="form" autocomplete="off" class="form-validate-jquery" id="frmPago">
 								<div class="modal-body" id="modal-container">
+
+									<div class="form-group">
+										<label>Modo de facturación</label>
+										<select id="cbModoFacturacion" name="cbModoFacturacion" class="form-control">
+											<option value="LOCAL">FACTURACIÓN LOCAL</option>
+											<option value="FEL" <?php echo $felHabilitado ? '' : 'disabled'; ?>>FACTURA ELECTRÓNICA FEL<?php echo $felHabilitado ? '' : ' (NO CONFIGURADA)'; ?></option>
+										</select>
+										<?php if (!$felHabilitado) { ?><span class="help-block">FEL se habilita desde Parámetros → Configuración FEL.</span><?php } ?>
+									</div>
 
 									<div class="form-group">
 										<div class="row">

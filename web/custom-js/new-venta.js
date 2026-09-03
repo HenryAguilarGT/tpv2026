@@ -1262,6 +1262,7 @@ function enviar_data(){
   var comprobanteName = $("#cbCompro>option:selected").text();
   var idcliente = $("#cbCliente").val();
   var tipo_pago = $('#cbMPago').val();
+  var modo_facturacion = $('#cbModoFacturacion').val();
   var sumas = $("#sumas").text();
   var iva = $("#iva").text();
   var exento = $("#exentas").text();
@@ -1340,8 +1341,12 @@ function enviar_data(){
         dataString+='&tipo_pago='+tipo_pago+'&idcliente='+idcliente+'&sumas='+sumas+'&iva='+iva;
         dataString+='&retenido='+retenido+'&exento='+exento+'&descuento='+descuentos+'&total='+total+'&pagado='+pagado;
         dataString+='&efectivo='+efectivo+'&pago_tarjeta='+pago_tarjeta+'&numero_tarjeta='+numero_tarjeta+'&tarjeta_habiente='+tarjeta_habiente+'&cambio='+cambio;
+        dataString+='&modo_facturacion='+modo_facturacion;
 
         if(total > 0.00){
+
+            var $btnRegistrar = $("#btnRegistrar");
+            $btnRegistrar.prop("disabled", true);
 
             $.ajax({
 
@@ -1351,11 +1356,13 @@ function enviar_data(){
             cache: false,
             dataType: 'json',
             success: function(data){
-              if(data=="Validado"){
+              if(data && data.status === "success" && data.idventa){
 
                 $("#btnguardar").hide();
                 $("#btncancelar").hide();
                 $('#modal_iconified_cash').modal('toggle');
+
+                var ventaId = btoa(String(data.idventa));
 
 
                   swal({
@@ -1372,7 +1379,7 @@ function enviar_data(){
                     },
                     function(isConfirm){
                       if (isConfirm) {
-                        window.open('reportes/'+(comprobanteName.trim()=== 'TICKET'?'TicketV.php':'Factura.php')+'?venta=""',
+                        window.open('reportes/'+(comprobanteName.trim()=== 'TICKET'?'TicketV.php':'Factura.php')+'?venta='+encodeURIComponent(ventaId),
                         'win2',
                         'status=yes,toolbar=yes,scrollbars=yes,titlebar=yes,menubar=yes,'+
                         'resizable=yes,width=600,height=600,directories=no,location=no'+
@@ -1389,11 +1396,17 @@ function enviar_data(){
 
               } else {
 
-                swal('Lo sentimos, no pudimos registrar tu informacion!', "Intentalo nuevamente", "error");
+                $btnRegistrar.prop("disabled", false);
+                swal('No se pudo registrar la venta', (data && data.message) ? data.message : "Intentalo nuevamente", "error");
               }
-            },error: function() {
+            },error: function(xhr) {
 
-               swal("Ups! Ocurrio un error","Algo salio mal al procesar tu peticion","error");
+               $btnRegistrar.prop("disabled", false);
+               var mensaje = "Algo salio mal al procesar tu peticion";
+               if (xhr.responseJSON && xhr.responseJSON.message) {
+                 mensaje = xhr.responseJSON.message;
+               }
+               swal("No se pudo registrar la venta", mensaje, "error");
           }
 
 

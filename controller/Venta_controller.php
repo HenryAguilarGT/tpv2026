@@ -128,6 +128,11 @@
 
 		}
 
+		public function Registrar_Venta_Completa(array $venta, array $detalles)
+		{
+			return VentaModel::Registrar_Venta_Completa($venta, $detalles);
+		}
+
 		public function Insertar_DetalleVenta($idproducto, $cantidad, $precio_unitario, $exento, $descuento, $fecha_vence, $importe){
 
 		$cmd = VentaModel::Insertar_DetalleVenta($idproducto, $cantidad, $precio_unitario, $exento, $descuento, $fecha_vence, $importe);
