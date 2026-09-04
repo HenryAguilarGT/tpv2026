@@ -258,6 +258,87 @@ $(function() {
 //**-------- Instanciando Select Cliente
     $('.select-size-xs').select2();
     $("#cbCliente").select2("val", "All");
+
+    function actualizarModoFel() {
+      var esFel = $('#cbModoFacturacion').val() === 'FEL';
+      $('#felNitContainer').toggle(esFel);
+      if (!esFel) {
+        $('#txtFelNit').val('');
+        $('#felReceptorContainer').hide();
+      }
+    }
+
+    function seleccionarClienteFel(data) {
+      var texto = data.nit + ' - ' + data.name;
+      var opcion = $('#cbCliente option[value="' + data.idcliente + '"]');
+      if (opcion.length) opcion.text(texto);
+      else $('#cbCliente').append(new Option(texto, data.idcliente, false, false));
+      $('#cbCliente').val(String(data.idcliente)).trigger('change');
+      $('#felReceptorContainer').hide();
+      $('#felNitEstado').removeClass('text-danger').addClass('text-success').text('Cliente guardado y seleccionado: ' + texto);
+    }
+
+    function resolverClienteFel() {
+      var nit = $.trim($('#txtFelNit').val()).toUpperCase();
+      if (!nit) {
+        $('#felNitEstado').removeClass('text-success').addClass('text-danger').text('Ingrese un NIT o CF.');
+        return $('#txtFelNit').focus();
+      }
+      var $boton = $('#btnResolverFelNit');
+      $boton.prop('disabled', true).html('<i class="icon-spinner2 spinner"></i> Consultando');
+      $('#felNitEstado').removeClass('text-success text-danger').text('Consultando a Ecofactura...');
+      $.ajax({type:'GET', url:'web/ajax/ajxfel-nit.php', data:{nit:nit}, dataType:'json'})
+      .done(function(data) {
+        if (!data || !data.valid) {
+          return $('#felNitEstado').addClass('text-danger').text((data && data.error_message) || 'No fue posible validar el NIT.');
+        }
+        if (data.idcliente) return seleccionarClienteFel(data);
+        $('#txtFelNombre').val(data.name || '');
+        $('#txtFelDireccion').val('');
+        $('#felReceptorContainer').show();
+        $('#felNitEstado').removeClass('text-danger').addClass('text-success').text(data.message || 'NIT válido. Complete el nombre para facturar.');
+        $('#txtFelNombre').focus();
+      }).fail(function(xhr) {
+        var respuesta = xhr.responseJSON || {};
+        $('#felNitEstado').removeClass('text-success').addClass('text-danger').text(respuesta.error_message || 'No fue posible consultar el NIT.');
+      }).always(function() {
+        $boton.prop('disabled', false).html('<i class="icon-search4"></i> Consultar Ecofactura');
+      });
+    }
+
+    function guardarClienteFel() {
+      var nit = $.trim($('#txtFelNit').val()).toUpperCase();
+      var nombre = $.trim($('#txtFelNombre').val());
+      var direccion = $.trim($('#txtFelDireccion').val());
+      if (!nombre) {
+        $('#felNitEstado').removeClass('text-success').addClass('text-danger').text('Ingrese el nombre para facturar.');
+        return $('#txtFelNombre').focus();
+      }
+      var $boton = $('#btnGuardarClienteFel');
+      $boton.prop('disabled', true).text('Guardando...');
+      $.ajax({type:'POST', url:'web/ajax/ajxfel-nit.php', data:{nit:nit,nombre:nombre,direccion:direccion,guardar:1}, dataType:'json'})
+      .done(function(data) {
+        if (data && data.valid && data.idcliente) seleccionarClienteFel(data);
+        else $('#felNitEstado').removeClass('text-success').addClass('text-danger').text((data && data.error_message) || 'No fue posible guardar el cliente.');
+      }).fail(function(xhr) {
+        var respuesta = xhr.responseJSON || {};
+        $('#felNitEstado').removeClass('text-success').addClass('text-danger').text(respuesta.error_message || 'No fue posible guardar el cliente.');
+      }).always(function() {
+        $boton.prop('disabled', false).html('<i class="icon-user-plus"></i> Guardar y seleccionar cliente');
+      });
+    }
+
+    $('#cbModoFacturacion').on('change', actualizarModoFel);
+    $('#btnResolverFelNit').on('click', resolverClienteFel);
+    $('#btnGuardarClienteFel').on('click', guardarClienteFel);
+    $('#txtFelNit').on('input', function() {
+      $('#felReceptorContainer').hide();
+      $('#cbCliente').val('').trigger('change');
+    }).on('keydown', function(event) {
+      if (event.keyCode === 13) { event.preventDefault(); resolverClienteFel(); }
+    });
+    actualizarModoFel();
+
     $('#cbCliente').change(function() {
       var cliente = $('#cbCliente').val();
       $.getJSON('web/ajax/ajxcliente.php?cliente='+cliente,function(data){
@@ -1263,6 +1344,16 @@ function enviar_data(){
   var idcliente = $("#cbCliente").val();
   var tipo_pago = $('#cbMPago').val();
   var modo_facturacion = $('#cbModoFacturacion').val();
+
+  if (modo_facturacion === 'FEL' && (!idcliente || idcliente === 'All')) {
+    swal({
+      title: 'Seleccione o consulte un cliente',
+      text: 'Para FEL debe seleccionar un cliente existente o consultar su NIT.',
+      type: 'warning',
+      confirmButtonColor: '#EF5350'
+    });
+    return;
+  }
   var sumas = $("#sumas").text();
   var iva = $("#iva").text();
   var exento = $("#exentas").text();
@@ -1364,10 +1455,23 @@ function enviar_data(){
 
                 var ventaId = btoa(String(data.idventa));
 
+                if (modo_facturacion === 'FEL' && (!data.fel || data.fel.status !== 'certified')) {
+                  var felMensaje = data.fel && data.fel.message ? data.fel.message : 'La certificación quedó pendiente';
+                  swal({
+                    title: 'Venta registrada; FEL no certificado',
+                    text: felMensaje,
+                    type: 'warning',
+                    confirmButtonColor: '#EF5350'
+                  }, function () {
+                    location.reload();
+                  });
+                  return;
+                }
+
 
                   swal({
-                      title: "¿Desea Imprimir el Comprobante?",
-                      text: "Su cliente lo puede solicitar",
+                      title: modo_facturacion === 'FEL' ? "FEL certificada. ¿Desea imprimir?" : "¿Desea Imprimir el Comprobante?",
+                      text: modo_facturacion === 'FEL' ? "UUID: " + data.fel.uuid : "Su cliente lo puede solicitar",
                       imageUrl: "web/assets/images/receipt.png",
                       showCancelButton: true,
                       cancelButtonColor: "#EF5350",

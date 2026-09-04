@@ -37,16 +37,21 @@ curso para reducir dobles envíos accidentales.
 ### Frontera FEL
 
 `services/Fel` contiene contratos y repositorios independientes del framework.
-El gateway de Ecofactura lanza `FelNotConfiguredException` deliberadamente:
-no se utilizará el endpoint tentativo ni el mock encontrados en Laravel.
+La segunda implementacion Laravel analizada aporto el contrato HTTP/SOAP de
+certificacion y el GET de validacion NIT, que ahora estan implementados con
+cURL y DOM.
 
-La conexión real se habilitará únicamente después de obtener y probar:
+La conexión real se habilitará únicamente después de configurar y probar:
 
 - URL y operación del sandbox.
 - Autenticación y encabezados.
 - XML aceptado.
 - Respuesta real y códigos de error.
 - Política de consulta/reintento del proveedor.
+
+El ambiente `PRODUCCION` no puede activarse mientras la variable de entorno
+`FEL_ALLOW_PRODUCTION` no tenga el valor `1`. Esta protección sólo debe
+retirarse después de completar las pruebas de sandbox.
 
 ## Prueba manual requerida
 
@@ -62,4 +67,3 @@ Antes de agregar el selector FEL se debe probar una venta local controlada:
 
 Si ocurre un error, la venta completa debe revertirse y el mensaje debe
 aparecer en la ventana de cobro.
-

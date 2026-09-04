@@ -122,6 +122,14 @@
     	$datos = $objVenta->Imprimir_Ticket_Venta($idventa);
     }
 
+    $felDocumento = null;
+    if ($idventa !== '') {
+      $felDb = Conexion::Conectar();
+      $felStmt = $felDb->prepare("SELECT uuid, serie, numero FROM fel_documento WHERE idventa = :idventa AND estado = 'CERTIFICADO' AND tipo_documento = 'FACT' LIMIT 1");
+      $felStmt->execute([':idventa' => $idventa]);
+      $felDocumento = $felStmt->fetch(PDO::FETCH_ASSOC) ?: null;
+    }
+
 		foreach ($datos as $row => $column) {
 
 			$tipo_comprobante = $column["p_tipo_comprobante"];
@@ -183,6 +191,14 @@
     $pdf->SetFont('Arial','B',11);
     $pdf->Cell(30,10,$numero_comprobante);
     $pdf->SetFont('Arial','',10);
+    if ($felDocumento) {
+      $pdf->setXY(110,13);
+      $pdf->SetFont('Arial','B',8);
+      $pdf->Cell(90,5,'FEL SERIE: '.$felDocumento['serie'].'  NUMERO: '.$felDocumento['numero']);
+      $pdf->setXY(110,18);
+      $pdf->SetFont('Arial','',7);
+      $pdf->Cell(90,5,'UUID: '.$felDocumento['uuid']);
+    }
 
     /*Si esta linea no se ocupa solo comentarla*/
                                                 /*MOVER HACIA LA DERECHA*/ /*MOVER ARRIBA Y ABAJO*/ /*ANCHO*/ /*ALTO*/

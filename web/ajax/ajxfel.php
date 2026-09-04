@@ -24,7 +24,10 @@ try {
     if (!$idparametro || !in_array($ambiente, ['PRUEBAS', 'PRODUCCION'], true)) {
         throw new RuntimeException('La configuracion enviada no es valida');
     }
-    foreach (['nombre_comercial', 'codigo_establecimiento', 'cliente', 'usuario', 'base_url'] as $requerido) {
+    if ($ambiente === 'PRODUCCION' && isset($_POST['activo']) && getenv('FEL_ALLOW_PRODUCTION') !== '1') {
+        throw new RuntimeException('Produccion permanece bloqueada hasta finalizar el sandbox');
+    }
+    foreach (['cliente', 'usuario', 'base_url'] as $requerido) {
         if ($texto($requerido) === '') {
             throw new RuntimeException('Complete todos los campos obligatorios');
         }
@@ -32,21 +35,17 @@ try {
     if (!filter_var($texto('base_url'), FILTER_VALIDATE_URL)) {
         throw new RuntimeException('La URL base no es valida');
     }
-    if ($texto('wsdl_nit') !== '' && !filter_var($texto('wsdl_nit'), FILTER_VALIDATE_URL)) {
-        throw new RuntimeException('La URL del servicio NIT no es valida');
-    }
+    $activo = isset($_POST['activo']) ? 1 : 0;
     $datos = [
         'idparametro' => (int) $idparametro,
-        'nombre_comercial' => $texto('nombre_comercial'),
-        'codigo_establecimiento' => $texto('codigo_establecimiento'),
-        'fel_habilitado' => isset($_POST['fel_habilitado']) ? 1 : 0,
+        'fel_habilitado' => $activo,
         'cliente' => $texto('cliente'), 'usuario' => $texto('usuario'),
         'clave' => $texto('clave'), 'base_url' => rtrim($texto('base_url'), '/'),
-        'wsdl_nit' => $texto('wsdl_nit'), 'ambiente' => $ambiente,
-        'timeout_conexion' => max(1, min(60, (int) $texto('timeout_conexion'))),
-        'timeout_respuesta' => max(1, min(180, (int) $texto('timeout_respuesta'))),
-        'verificar_tls' => isset($_POST['verificar_tls']) ? 1 : 0,
-        'activo' => isset($_POST['activo']) ? 1 : 0,
+        'wsdl_nit' => '', 'ambiente' => $ambiente,
+        'timeout_conexion' => 10,
+        'timeout_respuesta' => 60,
+        'verificar_tls' => 1,
+        'activo' => $activo,
     ];
     $resultado = (new Fel())->Guardar_Configuracion($datos);
     if ($resultado['status'] !== 'success') {
@@ -57,4 +56,3 @@ try {
     http_response_code(422);
     echo json_encode(['status' => 'error', 'message' => $e->getMessage()], JSON_UNESCAPED_UNICODE);
 }
-

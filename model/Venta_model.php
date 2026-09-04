@@ -500,6 +500,9 @@
 				if (!$tiraje || (int) $tiraje['disponibles'] <= 0) {
 					throw new RuntimeException('No hay comprobantes disponibles para esta venta');
 				}
+				if ($venta['modo_facturacion'] === 'FEL' && strtoupper(trim((string) $tiraje['nombre_comprobante'])) !== 'FACTURA') {
+					throw new RuntimeException('Una venta FEL requiere seleccionar el comprobante FACTURA');
+				}
 
 				$numeroComprobante = ((int) $tiraje['hasta'] - (int) $tiraje['disponibles']) + 1;
 				$idcliente = !empty($venta['idcliente']) ? (int) $venta['idcliente'] : null;
@@ -620,7 +623,9 @@
 					}
 
 					$requestId = self::generarUuidV4();
-					$numeroTransaccion = 'V' . $idventa . '-' . date('YmdHis');
+					// Ecofactura define TrnNum como xsd:integer. El id de venta es
+					// monotónico y único, por lo que también sirve como correlativo FEL.
+					$numeroTransaccion = (string) $idventa;
 					$stmtDocumentoFel = $dbconec->prepare(
 						"INSERT INTO fel_documento
 						 (idventa, idfelconfiguracion, proveedor, tipo_documento,

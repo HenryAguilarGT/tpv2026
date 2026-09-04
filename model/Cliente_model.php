@@ -144,6 +144,68 @@
 
 		}
 
+		public static function Resolver_Cliente_Fel(string $numeroNit, string $nombreCliente, string $direccion = ''): array
+		{
+			$dbconec = Conexion::Conectar();
+			$nit = strtoupper((string) preg_replace('/[^A-Za-z0-9]/', '', $numeroNit));
+			$nombre = trim((string) preg_replace('/\s+/', ' ', $nombreCliente));
+			$direccion = trim((string) preg_replace('/\s+/', ' ', $direccion));
+			if ($direccion === '') $direccion = 'CIUDAD DE GUATEMALA';
+			if ($nit === '' || $nombre === '') {
+				throw new RuntimeException('Ecofactura no devolvio datos suficientes del cliente');
+			}
+
+			// MySQL/MariaDB limita los nombres usados por GET_LOCK a 64 caracteres.
+			$lockName = 'tpv20_fel_' . substr(hash('sha256', $nit), 0, 48);
+			$locked = false;
+			try {
+				$stmtLock = $dbconec->prepare('SELECT GET_LOCK(:lock_name, 5)');
+				$stmtLock->execute([':lock_name' => $lockName]);
+				$locked = (int) $stmtLock->fetchColumn() === 1;
+				if (!$locked) {
+					throw new RuntimeException('No fue posible reservar el registro del cliente; intente nuevamente');
+				}
+
+				$dbconec->beginTransaction();
+				$stmt = $dbconec->prepare(
+					"SELECT idcliente FROM cliente
+					 WHERE UPPER(REPLACE(REPLACE(TRIM(numero_nit), '-', ''), ' ', '')) = :nit
+					 ORDER BY estado DESC, idcliente ASC LIMIT 1 FOR UPDATE"
+				);
+				$stmt->execute([':nit' => $nit]);
+				$idcliente = $stmt->fetchColumn();
+
+				if ($idcliente) {
+					$stmt = $dbconec->prepare(
+						'UPDATE cliente SET nombre_cliente = :nombre, numero_nit = :nit,
+						 direccion_cliente = :direccion, estado = 1 WHERE idcliente = :idcliente'
+					);
+					$stmt->execute([':nombre' => $nombre, ':nit' => $nit, ':direccion' => $direccion, ':idcliente' => $idcliente]);
+				} else {
+					$stmt = $dbconec->prepare(
+						"INSERT INTO cliente
+						 (nombre_cliente, numero_nit, numero_nrc, direccion_cliente, numero_telefono, email, giro, limite_credito, estado)
+						 VALUES (:nombre, :nit, '', :direccion, '', '', '', 0.00, 1)"
+					);
+					$stmt->execute([':nombre' => $nombre, ':nit' => $nit, ':direccion' => $direccion]);
+					$idcliente = (int) $dbconec->lastInsertId();
+				}
+
+				$dbconec->commit();
+				return ['idcliente' => (int) $idcliente, 'nit' => $nit, 'nombre' => $nombre];
+			} catch (Throwable $e) {
+				if ($dbconec->inTransaction()) {
+					$dbconec->rollBack();
+				}
+				throw $e;
+			} finally {
+				if ($locked) {
+					$stmtUnlock = $dbconec->prepare('SELECT RELEASE_LOCK(:lock_name)');
+					$stmtUnlock->execute([':lock_name' => $lockName]);
+				}
+			}
+		}
+
 		public static function Editar_Cliente($idcliente, $nombre_cliente, $numero_nit, $numero_nrc, $direccion,
 		$numero_telefono, $email, $giro, $limite_credito, $estado)
 		{

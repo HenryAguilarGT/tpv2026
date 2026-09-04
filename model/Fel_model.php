@@ -42,14 +42,10 @@ class FelModel extends Conexion
             $db->beginTransaction();
             $stmtParametro = $db->prepare(
                 'UPDATE parametro
-                    SET nombre_comercial = :nombre_comercial,
-                        codigo_establecimiento = :establecimiento,
-                        fel_habilitado = :fel_habilitado
+                    SET fel_habilitado = :fel_habilitado
                   WHERE idparametro = :idparametro'
             );
             $stmtParametro->execute([
-                ':nombre_comercial' => $datos['nombre_comercial'],
-                ':establecimiento' => $datos['codigo_establecimiento'],
                 ':fel_habilitado' => $datos['fel_habilitado'],
                 ':idparametro' => $datos['idparametro'],
             ]);

@@ -126,7 +126,7 @@
 									<div class="form-group">
 										<div class="row">
 											<div class="col-sm-8">
-												<label>Seleccione el Cliente</label>
+												<label>Cliente existente</label>
 												<div class="input-group">
 													<select  data-placeholder="..." id="cbCliente" name="cbCliente"
 														class="select-size-xs" style="text-transform:uppercase;"
@@ -151,9 +151,8 @@
 		 												<a href="javascript:openPopUp()" class="btn btn-success" >Registrar</a>
 		 											</span>
 												</div>
-											</div>
-
-											<div class="col-sm-4">
+									</div>
+									<div class="col-sm-4">
 													<label>Limite Crediticio <span class="text-danger"></span></label>
 														<div class="input-group">
 														<span class="input-group-addon"><i class="icon-cash3"></i></span>
@@ -161,8 +160,34 @@
 														 class="form-control" style="text-transform:uppercase;"
 															onkeyup="javascript:this.value=this.value.toUpperCase();" readonly="readonly" disabled="disabled">
 														</div>
-												</div>
+											</div>
 
+									</div>
+									</div>
+
+									<div id="felNitContainer" class="form-group" style="display:none;">
+										<label>NIT para factura electrónica</label>
+										<div class="input-group">
+											<input type="text" id="txtFelNit" class="form-control" maxlength="20" autocomplete="off" placeholder="Escriba el NIT o CF">
+											<span class="input-group-btn">
+												<button type="button" id="btnResolverFelNit" class="btn btn-info"><i class="icon-search4"></i> Consultar Ecofactura</button>
+											</span>
+										</div>
+										<span id="felNitEstado" class="help-block">Ingrese aquí un NIT nuevo. Ecofactura devolverá el nombre y el sistema seleccionará o registrará al cliente.</span>
+										<div id="felReceptorContainer" style="display:none; margin-top:12px;">
+											<div class="row">
+												<div class="col-sm-7">
+													<label>Nombre para facturar *</label>
+													<input type="text" id="txtFelNombre" class="form-control" maxlength="150" autocomplete="off">
+												</div>
+												<div class="col-sm-5">
+													<label>Dirección</label>
+													<input type="text" id="txtFelDireccion" class="form-control" maxlength="100" autocomplete="off">
+												</div>
+											</div>
+											<button type="button" id="btnGuardarClienteFel" class="btn btn-success btn-sm" style="margin-top:10px;">
+												<i class="icon-user-plus"></i> Guardar y seleccionar cliente
+											</button>
 										</div>
 									</div>
 
@@ -315,4 +340,4 @@
 <!-- /page container -->
 </body>
 </html>
-<script type="text/javascript" src="web/custom-js/new-venta.js"></script>
+<script type="text/javascript" src="web/custom-js/new-venta.js?v=<?php echo (int) filemtime(__DIR__ . '/../web/custom-js/new-venta.js'); ?>"></script>

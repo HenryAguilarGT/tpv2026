@@ -108,6 +108,9 @@ try {
     if (!in_array($modoFacturacion, ['LOCAL', 'FEL'], true)) {
         throw new RuntimeException('Seleccione un modo de facturacion valido');
     }
+    if ($modoFacturacion === 'FEL' && !$idcliente) {
+        throw new RuntimeException('Seleccione un cliente o consulte su NIT para facturacion FEL');
+    }
 
     $venta = [
         'tipo_pago' => $tiposPago[$tipoPagoCodigo],
@@ -131,6 +134,14 @@ try {
     ];
 
     $resultado = $funcion->Registrar_Venta_Completa($venta, $detalles);
+    if (($resultado['status'] ?? 'error') === 'success' && $modoFacturacion === 'FEL') {
+        require_once __DIR__ . '/../../services/Fel/bootstrap.php';
+        $felService = new \Tpv20\Fel\FelService(Conexion::Conectar());
+        $resultado['fel'] = $felService->certifySale((int) $resultado['idventa']);
+        $resultado['message'] = $resultado['fel']['status'] === 'certified'
+            ? 'Venta registrada y factura FEL certificada'
+            : 'Venta registrada; la factura FEL no fue certificada';
+    }
     if (($resultado['status'] ?? 'error') !== 'success') {
         http_response_code(422);
     }
