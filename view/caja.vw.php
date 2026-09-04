@@ -109,22 +109,10 @@
 										<li><a href="#" data-toggle="modal" data-target="#modal_iconified"
 										onclick="openMovimiento('update','')"><i class="icon-pen-minus pull-right"></i> Editar Monto Inicial</a></li>
 
-										<li><a href="reportes/Reporte_Caja.php?fecha=<?php echo DateTime::createFromFormat('Y-m-d H:i:s',$fecha_apertura)->format('Y-m-d')?>" target="_blank"
-										><i class="icon-printer2 pull-right"></i> Imprimir Reporte Detallado</a></li>
-
 										<li><a href="#" data-toggle="modal" data-target="#modal_iconified"
 										onclick="openMovimiento('cerrar','')"><i class="icon-drawer-in pull-right"></i> Cerrar Caja</a></li>
 									</ul>
  								</div>
-
-
-	                            <div class="btn-group heading-btn">
-	                                <button type="button" class="btn bg-slate-700 dropdown-toggle" data-toggle="dropdown"><i class="icon-price-tag position-left"></i> <strong> Cortes de Caja</strong> <span class="caret"></span></button>
-									<ul class="dropdown-menu dropdown-menu-right">
-										<li><a id="print_diario" href="javascript:void(0)"><i class="icon-flag8 pull-right"></i> Corte Z - Diario</a></li>
-										<li><a id="print_mes" href="javascript:void(0)"><i class="icon-flag7 pull-right"></i> Corte Z - Mensual</a></li>
-									</ul>
-	                            </div>
 
 
 	                            <div class="btn-group heading-btn">
@@ -152,7 +140,15 @@
 									</ul>
  								</div>
 
-							    <?php } ?>
+	                            <div class="btn-group heading-btn">
+	                                <button type="button" class="btn bg-slate-700 dropdown-toggle" data-toggle="dropdown"><i class="icon-price-tag position-left"></i> <strong> Cortes de Caja</strong> <span class="caret"></span></button>
+									<ul class="dropdown-menu dropdown-menu-right">
+										<li><a id="print_diario" href="javascript:void(0)"><i class="icon-flag8 pull-right"></i> Corte Z - Diario</a></li>
+										<li><a id="print_mes" href="javascript:void(0)"><i class="icon-flag7 pull-right"></i> Corte Z - Mensual</a></li>
+									</ul>
+	                            </div>
+
+								    <?php } ?>
 							</div>
 						</div>
 						<hr>

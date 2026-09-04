@@ -1,14 +1,25 @@
 <?php
 	require('ClassTicket.php');
+	require_once(__DIR__ . '/../config/autoload.php');
+
+	$objCaja = new Caja();
+	if ($objCaja->Caja_Abierta()) {
+		http_response_code(409);
+		exit('<!doctype html><html lang="es"><meta charset="utf-8"><title>Caja abierta</title>' .
+			'<body style="font-family:Arial,sans-serif;text-align:center;padding:3rem">' .
+			'<h2>No se puede imprimir el corte Z</h2><p>Debe cerrar la caja antes de imprimir el corte de caja.</p></body></html>');
+	}
 
 	try
 	{
 
-	require_once(__DIR__ . '/../config/autoload.php');
 
-
-    $mes = isset($_GET['mes']) ? $_GET['mes'] : '';
-    $mes = DateTime::createFromFormat('m/Y', $mes)->format('m-Y');
+    $mesEntrada = isset($_GET['mes']) ? trim((string) $_GET['mes']) : date('m/Y');
+	$mesObjeto = DateTime::createFromFormat('!m/Y', $mesEntrada);
+	if (!$mesObjeto || $mesObjeto->format('m/Y') !== $mesEntrada) {
+		throw new InvalidArgumentException('El mes del corte no es valido');
+	}
+	$mes = $mesObjeto->format('m-Y');
     $ano = substr($mes,3,4);
 
 	$meses = ["Enero","Febrero","Marzo","Abril","Mayo","Junio","Julio","Agosto",
@@ -49,6 +60,7 @@
     	$total = $column["p_total"];
     	$numero_productos = $column["p_numero_productos"];
     }
+	$tipo_comprobante = '1'; // El corte no depende del tipo de la ultima venta registrada.
 
     foreach ($detalle as $row => $column) {
 
@@ -82,7 +94,7 @@
 		$pdf->Text(13,$get_Y + 8,'CORTE Z - MENSUAL');
 
 		$pdf->SetFont('Arial','B',9.5);
-		$pdf->Text(20, $get_Y + 14,'CAJA #1 | TICKET # '.$p_hasta_impreso);
+		$pdf->Text(16, $get_Y + 14,'ULTIMA VENTA: '.$p_hasta_impreso);
 
 		$pdf->SetFont('Arial','B',10);
 		$pdf->Text(33,$get_Y + 20,'MES');
@@ -90,11 +102,11 @@
 		$pdf->setXY(4,$get_Y + 22);
 	    $pdf->SetFont('Arial', '', 10);
 	    $pdf->MultiCell(70, 4.2,
-	    strtoupper($meses[date($mes)-1].' del '.$ano), 0,'C',0 ,1);
+	    strtoupper($meses[(int) substr($mes, 0, 2)-1].' del '.$ano), 0,'C',0 ,1);
 
 
 	    $pdf->SetFont('Arial','B',10);
-	    $pdf->Text(21,$get_Y + 31,'TICKETS IMPRESOS');
+	    $pdf->Text(17,$get_Y + 31,'VENTAS REGISTRADAS');
 		$pdf->SetFont('Arial','B',10);
 
 		$pdf->Text(26,$get_Y + 36,'DESDE : ');
@@ -142,11 +154,10 @@
 	}
 
 
-	$pdf->Output('I','Corte_Z_'.strtoupper($meses[date($mes)-1].' del '.$ano).'.pdf',true);
-	} catch (Exception $e) {
-
-		$pdf->Text(22.8, 5, 'ERROR AL IMPRIMIR TICKET');
-		$pdf->Output('I','Ticket_ERROR.pdf',true);
+	$pdf->Output('I','Corte_Z_'.strtoupper($meses[(int) substr($mes, 0, 2)-1].' del '.$ano).'.pdf',true);
+	} catch (Throwable $e) {
+		http_response_code(500);
+		exit('ERROR AL IMPRIMIR EL CORTE Z MENSUAL');
 
 	}
 

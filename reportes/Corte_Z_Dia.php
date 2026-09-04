@@ -1,16 +1,27 @@
 <?php
 
 	require('ClassTicket.php');
+	require_once(__DIR__ . '/../config/autoload.php');
+
+	$objCaja = new Caja();
+	if ($objCaja->Caja_Abierta()) {
+		http_response_code(409);
+		exit('<!doctype html><html lang="es"><meta charset="utf-8"><title>Caja abierta</title>' .
+			'<body style="font-family:Arial,sans-serif;text-align:center;padding:3rem">' .
+			'<h2>No se puede imprimir el corte Z</h2><p>Debe cerrar la caja antes de imprimir el corte de caja.</p></body></html>');
+	}
 
 	try
 	{
 
-	require_once(__DIR__ . '/../config/autoload.php');
 
-
-	  $fecha =  isset($_GET['day']) ? $_GET['day'] : '';
+	  $fechaEntrada = isset($_GET['day']) ? trim((string) $_GET['day']) : date('d/m/Y');
+	  $fechaObjeto = DateTime::createFromFormat('!d/m/Y', $fechaEntrada);
+	  if (!$fechaObjeto || $fechaObjeto->format('d/m/Y') !== $fechaEntrada) {
+		  throw new InvalidArgumentException('La fecha del corte no es valida');
+	  }
+	  $fecha = $fechaObjeto->format('Y-m-d');
     $objVenta = new Venta();
-    $fecha = DateTime::createFromFormat('d/m/Y', $fecha)->format('Y-m-d');
     $datos = $objVenta->Imprimir_Ticket_Venta('0');
 
     //$fecha = DateTime::createFromFormat('Y-m-d', $fecha)->format('d/m/Y');
@@ -46,6 +57,7 @@
     	$total = $column["p_total"];
     	$numero_productos = $column["p_numero_productos"];
     }
+	$tipo_comprobante = '1'; // El corte no depende del tipo de la ultima venta registrada.
 
     foreach ($detalle as $row => $column) {
 
@@ -77,7 +89,7 @@
 		$pdf->Text(16,$get_Y + 8,'CORTE Z - DIARIO');
 
 		$pdf->SetFont('Arial','B',9.5);
-		$pdf->Text(20, $get_Y + 14,'CAJA #1 | TICKET # '.$p_hasta_impreso);
+		$pdf->Text(16, $get_Y + 14,'ULTIMA VENTA: '.$p_hasta_impreso);
 
 		$pdf->SetFont('Arial','B',10);
 		$pdf->Text(25,$get_Y + 20,'FECHA Y HORA');
@@ -88,7 +100,7 @@
 	    DateTime::createFromFormat('Y-m-d', $fecha)->format('d/m/Y').' - '.date('H:i:s'), 0,'C',0 ,1);
 
 	    $pdf->SetFont('Arial','B',10);
-	    $pdf->Text(21,$get_Y + 31,'TICKETS IMPRESOS');
+	    $pdf->Text(17,$get_Y + 31,'VENTAS REGISTRADAS');
 		$pdf->SetFont('Arial','B',10);
 
 		$pdf->Text(26,$get_Y + 36,'DESDE : ');
@@ -138,10 +150,9 @@
 
 
 	$pdf->Output('I','Corte_Z_'.DateTime::createFromFormat('Y-m-d', $fecha)->format('d/m/Y').'.pdf',true);
-	} catch (Exception $e) {
-
-		$pdf->Text(22.8, 5, 'ERROR AL IMPRIMIR TICKET');
-		$pdf->Output('I','Ticket_ERROR.pdf',true);
+	} catch (Throwable $e) {
+		http_response_code(500);
+		exit('ERROR AL IMPRIMIR EL CORTE Z DIARIO');
 
 	}
 

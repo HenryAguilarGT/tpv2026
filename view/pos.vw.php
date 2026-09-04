@@ -173,7 +173,7 @@
 												<button type="button" id="btnResolverFelNit" class="btn btn-info"><i class="icon-search4"></i> Consultar Ecofactura</button>
 											</span>
 										</div>
-										<span id="felNitEstado" class="help-block">Ingrese aquí un NIT nuevo. Ecofactura devolverá el nombre y el sistema seleccionará o registrará al cliente.</span>
+										<span id="felNitEstado" class="help-block">Ingrese un NIT. Si el cliente ya existe, se seleccionará con su nombre y dirección guardados.</span>
 										<div id="felReceptorContainer" style="display:none; margin-top:12px;">
 											<div class="row">
 												<div class="col-sm-7">

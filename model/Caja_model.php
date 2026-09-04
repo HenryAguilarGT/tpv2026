@@ -4,6 +4,65 @@
 
 	class CajaModel extends Conexion
 	{
+		public static function Caja_Abierta(): bool
+		{
+			$dbconec = Conexion::Conectar();
+
+			if (!$dbconec instanceof PDO) {
+				return false;
+			}
+
+			$stmt = $dbconec->query('SELECT EXISTS(SELECT 1 FROM caja WHERE estado = 1)');
+			return (bool) $stmt->fetchColumn();
+		}
+
+		public static function Puede_Imprimir_Reporte(string $fecha): bool
+		{
+			$dbconec = Conexion::Conectar();
+
+			if (!$dbconec instanceof PDO) {
+				return false;
+			}
+
+			$stmt = $dbconec->prepare(
+				'SELECT COUNT(*) = 1 AND SUM(estado = 1) = 0
+				   FROM caja
+				  WHERE DATE(fecha_apertura) = :fecha'
+			);
+			$stmt->execute([':fecha' => $fecha]);
+
+			return (bool) $stmt->fetchColumn();
+		}
+
+		public static function Puede_Imprimir_Reporte_Id(int $idcaja): bool
+		{
+			$dbconec = Conexion::Conectar();
+			$stmt = $dbconec->prepare('SELECT COUNT(*) = 1 AND MAX(estado) = 0 FROM caja WHERE idcaja = :idcaja');
+			$stmt->execute([':idcaja' => $idcaja]);
+			return (bool) $stmt->fetchColumn();
+		}
+
+		public static function Obtener_Caja_Reporte(int $idcaja): array
+		{
+			$dbconec = Conexion::Conectar();
+			$stmt = $dbconec->prepare(
+				'SELECT idcaja, 1 AS veces_abierta, fecha_apertura, fecha_cierre, estado, monto_apertura, monto_cierre
+				 FROM caja WHERE idcaja = :idcaja LIMIT 1'
+			);
+			$stmt->execute([':idcaja' => $idcaja]);
+			return $stmt->fetchAll();
+		}
+
+		public static function Obtener_Movimientos_Reporte(int $idcaja): array
+		{
+			$dbconec = Conexion::Conectar();
+			$stmt = $dbconec->prepare(
+				'SELECT idcaja, tipo_movimiento, monto_movimiento, descripcion_movimiento, fecha_movimiento
+				 FROM caja_movimiento WHERE idcaja = :idcaja ORDER BY fecha_movimiento'
+			);
+			$stmt->execute([':idcaja' => $idcaja]);
+			return $stmt->fetchAll();
+		}
 
 		public static function Validar_Caja()
 		{

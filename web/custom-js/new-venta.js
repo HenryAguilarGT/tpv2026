@@ -262,6 +262,25 @@ $(function() {
     function actualizarModoFel() {
       var esFel = $('#cbModoFacturacion').val() === 'FEL';
       $('#felNitContainer').toggle(esFel);
+
+	  var $comprobante = $('#cbCompro');
+	  if (esFel) {
+		var opcionFactura = $comprobante.find('option').filter(function() {
+		  return $.trim($(this).text()).toUpperCase() === 'FACTURA';
+		}).first();
+
+		if (opcionFactura.length) {
+		  $comprobante.val(opcionFactura.val()).trigger('change');
+		  $comprobante.prop('disabled', true).trigger('change.select2');
+		} else {
+		  $comprobante.prop('disabled', false).trigger('change.select2');
+		  $('#felNitEstado').removeClass('text-success').addClass('text-danger')
+			.text('No hay un comprobante FACTURA activo para facturacion FEL.');
+		}
+	  } else {
+		$comprobante.prop('disabled', false).trigger('change.select2');
+	  }
+
       if (!esFel) {
         $('#txtFelNit').val('');
         $('#felReceptorContainer').hide();
@@ -270,12 +289,14 @@ $(function() {
 
     function seleccionarClienteFel(data) {
       var texto = data.nit + ' - ' + data.name;
+	  $('#txtFelNombre').val(data.name || '');
+	  $('#txtFelDireccion').val(data.address || '');
       var opcion = $('#cbCliente option[value="' + data.idcliente + '"]');
       if (opcion.length) opcion.text(texto);
       else $('#cbCliente').append(new Option(texto, data.idcliente, false, false));
       $('#cbCliente').val(String(data.idcliente)).trigger('change');
       $('#felReceptorContainer').hide();
-      $('#felNitEstado').removeClass('text-danger').addClass('text-success').text('Cliente guardado y seleccionado: ' + texto);
+      $('#felNitEstado').removeClass('text-danger').addClass('text-success').text((data.message || 'Cliente existente seleccionado.') + ' ' + texto);
     }
 
     function resolverClienteFel() {

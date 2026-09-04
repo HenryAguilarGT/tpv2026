@@ -37,6 +37,29 @@ try {
     unset($config['clave_cifrada']);
     $result = (new \Tpv20\Fel\EcofacturaGateway($config))->validateNit($nit);
     if (!$result['valid']) http_response_code(422);
+
+	// Ecofactura valida el NIT, pero no siempre devuelve los datos del receptor.
+	// Si ya existe localmente, conservar sus datos y seleccionarlo sin pedirlos otra vez.
+	if ($result['valid'] && $_SERVER['REQUEST_METHOD'] === 'GET') {
+		$nitNormalizado = strtoupper((string) preg_replace('/[^A-Za-z0-9]/', '', (string) ($result['nit'] ?? $nit)));
+		$stmt = $db->prepare(
+			"SELECT idcliente, numero_nit, nombre_cliente, direccion_cliente
+			   FROM cliente
+			  WHERE UPPER(REPLACE(REPLACE(TRIM(numero_nit), '-', ''), ' ', '')) = :nit
+			    AND estado = 1
+			  ORDER BY idcliente ASC LIMIT 1"
+		);
+		$stmt->execute([':nit' => $nitNormalizado]);
+		$clienteLocal = $stmt->fetch(PDO::FETCH_ASSOC);
+		if ($clienteLocal) {
+			$result['idcliente'] = (int) $clienteLocal['idcliente'];
+			$result['nit'] = (string) $clienteLocal['numero_nit'];
+			$result['name'] = (string) $clienteLocal['nombre_cliente'];
+			$result['address'] = (string) ($clienteLocal['direccion_cliente'] ?? '');
+			$result['message'] = 'NIT valido. Cliente existente seleccionado.';
+		}
+	}
+
     if ($result['valid'] && $_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['guardar'] ?? '') === '1') {
         require_once __DIR__ . '/../../model/Cliente_model.php';
         $nombre = trim((string) ($_POST['nombre'] ?? ($result['name'] ?? '')));
@@ -45,6 +68,7 @@ try {
         $result['idcliente'] = $cliente['idcliente'];
         $result['nit'] = $cliente['nit'];
         $result['name'] = $cliente['nombre'];
+		$result['address'] = $direccion;
     }
     echo json_encode($result, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
 } catch (Throwable $e) {

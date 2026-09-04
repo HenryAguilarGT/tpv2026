@@ -42,27 +42,60 @@ class PDF extends FPDF
 
     try {
 
-      $now = new DateTime();
-      $now = $now->format('YYYY-mm-dd');
-      $fecha = isset($_GET['fecha']) ? $_GET['fecha'] : $now;
+      $fecha = isset($_GET['fecha']) ? trim((string) $_GET['fecha']) : date('Y-m-d');
+      $fechaValida = DateTime::createFromFormat('!Y-m-d', $fecha);
+      if (!$fechaValida || $fechaValida->format('Y-m-d') !== $fecha) {
+          throw new InvalidArgumentException('La fecha del reporte no es valida');
+      }
 
       $objCaja =  new Caja();
-    	$objParametro = new Parametro();
+	  $idCajaReporte = filter_input(INPUT_GET, 'caja', FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
+	  $puedeImprimir = $idCajaReporte
+		  ? $objCaja->Puede_Imprimir_Reporte_Id((int) $idCajaReporte)
+		  : $objCaja->Puede_Imprimir_Reporte($fecha);
+	  if (!$puedeImprimir) {
+		  http_response_code(409);
+		  exit('<!doctype html><html lang="es"><meta charset="utf-8"><title>Reporte no disponible</title>' .
+			  '<body style="font-family:Arial,sans-serif;text-align:center;padding:3rem">' .
+			  '<h2>No se puede imprimir el reporte de caja</h2>' .
+			  '<p>La caja debe estar cerrada antes de generar el reporte detallado.</p></body></html>');
+	  }
+      $objParametro = new Parametro();
 
-    	$caja = $objCaja->Listar_Datos_Fecha($fecha);
-    	$totales = $objCaja->Listar_Movimientos_Fecha($fecha);
-    	$movimientos = $objCaja->Listar_Movimientos_Detalle_Fecha($fecha);
+	  if ($idCajaReporte) {
+		  $caja = $objCaja->Obtener_Caja_Reporte((int) $idCajaReporte);
+		  $movimientos = $objCaja->Obtener_Movimientos_Reporte((int) $idCajaReporte);
+	  } else {
+		  $caja = $objCaja->Listar_Datos_Fecha($fecha);
+		  $movimientos = $objCaja->Listar_Movimientos_Detalle_Fecha($fecha);
+	  }
       $monedas = $objParametro->Ver_Moneda_Simbolo();
 
-      // Obtener datos de la caja
+      // Valores seguros para cajas abiertas o fechas sin movimientos.
+      $fecha_apertura = 'SIN REGISTRO';
+      $fecha_cierre = 'CAJA ABIERTA';
+      $monto_apertura = 0.00;
+      $cajaEncontrada = false;
 
       if (is_array($caja) || is_object($caja)){
           foreach ($caja as $row => $column) {
-            $fecha_apertura = $column['fecha_apertura'];
-            $fecha_cierre = $column['fecha_cierre'];
-            $monto_apertura = $column['monto_apertura'];
+            if ((int) ($column['veces_abierta'] ?? 0) > 0) {
+              $cajaEncontrada = true;
+              $fecha_apertura = (string) ($column['fecha_apertura'] ?? 'SIN REGISTRO');
+              $fecha_cierre = empty($column['fecha_cierre'])
+                ? 'CAJA ABIERTA'
+                : (string) $column['fecha_cierre'];
+              $monto_apertura = (float) ($column['monto_apertura'] ?? 0);
+            }
           }
       }
+
+      if (!$cajaEncontrada) {
+          $fecha_cierre = 'SIN REGISTRO';
+      }
+
+      $nombreEmpleado = (string) ($_SESSION['user_empleado'] ?? '');
+      $apellidoEmpleado = (string) ($_SESSION['apellido_empleado'] ?? '');
 
       $pdf = new PDF('P','mm','A4');
       $pdf->AliasNbPages();
@@ -84,7 +117,7 @@ class PDF extends FPDF
 
       $pdf->setX(80);
       $pdf->Cell(20,7,'Nombres:',0,0,'L',1);
-      $pdf->Cell(40,7,$_SESSION['user_empleado'],0,0,'L',1);
+      $pdf->Cell(40,7,$nombreEmpleado,0,0,'L',1);
 
       $pdf->setX(140);
       $pdf->Cell(40,7,'Numero de Cierre:',0,0,'L',1);
@@ -96,11 +129,11 @@ class PDF extends FPDF
 
       $pdf->setX(80);
       $pdf->Cell(20,7,'Apellidos:',0,0,'L',1);
-      $pdf->Cell(40,7,$_SESSION['apellido_empleado'],0,0,'L',1);
+      $pdf->Cell(40,7,$apellidoEmpleado,0,0,'L',1);
 
       $pdf->setX(140);
       $pdf->Cell(40,7,'Monto de Apertura:',0,0,'L',1);
-      $pdf->Cell(20,7,$monto_apertura,0,0,'L',1);
+      $pdf->Cell(20,7,number_format($monto_apertura, 2, '.', ','),0,0,'L',1);
 
       $pdf->line(10,52,70,52);
       $pdf->line(10,30,10,52);
@@ -127,12 +160,12 @@ class PDF extends FPDF
       $pdf->ln();
 
       $total_egresos = 0;
-      $id_caja = 0;
+      $id_caja = $idCajaReporte ? (int) $idCajaReporte : 0;
       if (is_array($movimientos) || is_object($movimientos)){
           foreach ($movimientos as $row => $column) {
             if ($column['tipo_movimiento'] > 2) {
-              $pdf->Cell(140,7,$column['descripcion_movimiento'],1,0,'L',1);
-              $pdf->Cell(50,7,$column['monto_movimiento'],1,0,'R',1);
+              $pdf->Cell(140,7,(string) ($column['descripcion_movimiento'] ?? ''),1,0,'L',1);
+              $pdf->Cell(50,7,number_format((float) ($column['monto_movimiento'] ?? 0), 2, '.', ','),1,0,'R',1);
               $pdf->ln();
               $id_caja = $column['idcaja'];
               $total_egresos = $total_egresos + $column['monto_movimiento'];
@@ -141,7 +174,7 @@ class PDF extends FPDF
       }
       $pdf->SetFillColor(230,230,230);
       $pdf->Cell(140,7,'Total Egresos',1,0,'L',1);
-      $pdf->Cell(50,7,$total_egresos,1,0,'R',1);
+      $pdf->Cell(50,7,number_format((float) $total_egresos, 2, '.', ','),1,0,'R',1);
       $pdf->SetFillColor(255,255,255);
 
       // Ingresos
@@ -158,8 +191,8 @@ class PDF extends FPDF
       if (is_array($movimientos) || is_object($movimientos)){
           foreach ($movimientos as $row => $column) {
             if ($column['tipo_movimiento'] <= 2) {
-              $pdf->Cell(140,7,$column['descripcion_movimiento'],1,0,'L',1);
-              $pdf->Cell(50,7,$column['monto_movimiento'],1,0,'R',1);
+              $pdf->Cell(140,7,(string) ($column['descripcion_movimiento'] ?? ''),1,0,'L',1);
+              $pdf->Cell(50,7,number_format((float) ($column['monto_movimiento'] ?? 0), 2, '.', ','),1,0,'R',1);
               $pdf->ln();
               $id_caja = $column['idcaja'];
               $total_ingresos = $total_ingresos + $column['monto_movimiento'];
@@ -169,15 +202,15 @@ class PDF extends FPDF
 
       $pdf->SetFillColor(230,230,230);
       $pdf->Cell(140,7,'Total Ingresos',1,0,'L',1);
-      $pdf->Cell(50,7,$total_ingresos,1,0,'R',1);
+      $pdf->Cell(50,7,number_format((float) $total_ingresos, 2, '.', ','),1,0,'R',1);
       $pdf->SetFillColor(255,255,255);
       $pdf->ln(15);
 
       $pdf->Cell(140,7,'Saldo de Caja',1,0,'L',1);
-      $pdf->Cell(50,7,$total_ingresos - $total_egresos,1,0,'R',1);
+      $pdf->Cell(50,7,number_format((float) ($total_ingresos - $total_egresos), 2, '.', ','),1,0,'R',1);
       $pdf->ln();
       $pdf->Cell(140,7,'Monto de Cierre',1,0,'L',1);
-      $pdf->Cell(50,7,$monto_apertura + ($total_ingresos - $total_egresos),1,0,'R',1);
+      $pdf->Cell(50,7,number_format($monto_apertura + ($total_ingresos - $total_egresos), 2, '.', ','),1,0,'R',1);
       $pdf->ln(20);
 
       $y = $pdf->getY();
@@ -193,7 +226,7 @@ class PDF extends FPDF
       $pdf->text(182,42,'000'.$id_caja);
 
       $pdf->Output('I','Reporte_Caja_'.$fecha.'.pdf');
-    } catch (\Exception $e) {
+    } catch (\Throwable $e) {
       $pdf = new PDF();
       $pdf->AliasNbPages();
       $pdf->AddPage('L','Letter');

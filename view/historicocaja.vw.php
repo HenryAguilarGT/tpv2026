@@ -121,8 +121,6 @@
 													href="javascript:void(0)">
 													<i class="icon-safe">
 													</i> Cerrar</a></li>
-													<li><a href="reportes/Reporte_Caja.php?fecha=<?php echo DateTime::createFromFormat('Y-m-d H:i:s',$fecha_apertura)->format('Y-m-d')?>" target="_blank">
-														<i class="icon-printer2 pull-right"></i> Imprimir Reporte Detallado</a></li>
 												</ul>
 											</li>
 										</ul>
@@ -135,7 +133,7 @@
 													</a>
 
 													<ul class="dropdown-menu dropdown-menu-right">
-														<li><a href="reportes/Reporte_Caja.php?fecha=<?php echo DateTime::createFromFormat('Y-m-d H:i:s',$fecha_apertura)->format('Y-m-d')?>" target="_blank">
+												<li><a href="reportes/Reporte_Caja.php?fecha=<?php echo DateTime::createFromFormat('Y-m-d H:i:s',$fecha_apertura)->format('Y-m-d')?>&amp;caja=<?php echo (int) $column['idcaja']; ?>" target="_blank">
 															<i class="icon-printer2 pull-right"></i> Imprimir Reporte Detallado</a></li>
 													</ul>
 												</li>

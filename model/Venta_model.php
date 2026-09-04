@@ -94,18 +94,65 @@
 
 			try
 			{
-				$query = "CALL sp_consulta_ventas(:criterio,:date,:date2,:estado);";
+				$params = [];
+				$where = [];
+
+				switch ($criterio) {
+					case 'MES':
+						if ($date === '') {
+							$where[] = "DATE_FORMAT(fecha_venta, '%Y-%m') = DATE_FORMAT(CURDATE(), '%Y-%m')";
+						} else {
+							$where[] = "DATE_FORMAT(fecha_venta, '%m-%Y') = :mes";
+							$params[':mes'] = $date;
+						}
+						break;
+
+					case 'FECHAS':
+						if ($date === '' || $date2 === '') {
+							$where[] = "DATE_FORMAT(fecha_venta, '%Y-%m') = DATE_FORMAT(CURDATE(), '%Y-%m')";
+						} else {
+							$where[] = 'DATE(fecha_venta) BETWEEN :desde AND :hasta';
+							$params[':desde'] = $date;
+							$params[':hasta'] = $date2;
+						}
+						break;
+
+					case 'HOY':
+						$where[] = 'DATE(fecha_venta) = CURDATE()';
+						break;
+
+					default:
+						throw new InvalidArgumentException('Criterio de ventas no valido');
+				}
+
+				if ($estado !== '' && $estado !== null) {
+					$where[] = 'estado_venta = :estado';
+					$params[':estado'] = $estado;
+				}
+
+				// El numero de comprobante se repite entre tickets, boletas y facturas.
+				// idventa es el identificador que evita fusionar ventas FEL con ventas locales.
+				$query = 'SELECT v.*, c.nombre_comprobante
+					FROM view_ventas v
+					INNER JOIN comprobante c ON c.idcomprobante = v.tipo_comprobante
+					WHERE ' . implode(' AND ', $where) .
+					' GROUP BY v.idventa ORDER BY v.fecha_venta DESC, v.idventa DESC';
 				$stmt = $dbconec->prepare($query);
-				$stmt->bindParam(":criterio",$criterio);
-				$stmt->bindParam(":date",$date);
-				$stmt->bindParam(":date2",$date2);
-				$stmt->bindParam(":estado",$estado);
+				foreach ($params as $param => $value) {
+					$stmt->bindValue($param, $value);
+				}
 				$stmt->execute();
 				$count = $stmt->rowCount();
 
 				if($count > 0)
 				{
-					return $stmt->fetchAll();
+					$ventas = $stmt->fetchAll();
+					foreach ($ventas as &$venta) {
+						// Las instalaciones pueden tener IDs distintos para cada comprobante.
+						$venta['tipo_comprobante'] = $venta['nombre_comprobante'];
+					}
+					unset($venta);
+					return $ventas;
 				}
 
 
@@ -198,7 +245,17 @@
 
 			try
 			{
-				$query = "CALL sp_corte_z_day(:date);";
+				$query = "SELECT
+					COALESCE(MIN(v.numero_venta), '0') AS p_desde_impreso,
+					COALESCE(MAX(v.numero_venta), '0') AS p_hasta_impreso,
+					COALESCE(SUM(v.sumas), 0.00) AS p_venta_gravada,
+					COALESCE(SUM(v.iva), 0.00) AS p_venta_iva,
+					COALESCE(SUM(v.exento), 0.00) AS p_total_exento,
+					COALESCE(SUM(v.sumas + v.iva), 0.00) AS p_total_gravado,
+					COALESCE(SUM((v.sumas + v.iva + v.exento) - v.descuento), 0.00) AS p_total_venta
+				FROM venta v
+				WHERE DATE(v.fecha_venta) = :date
+				  AND v.estado = 1";
 				$stmt = $dbconec->prepare($query);
 				$stmt->bindParam(":date",$date);
 				$stmt->execute();
@@ -223,7 +280,17 @@
 
 			try
 			{
-				$query = "CALL sp_corte_z_mes(:date);";
+				$query = "SELECT
+					COALESCE(MIN(v.numero_venta), '0') AS p_desde_impreso,
+					COALESCE(MAX(v.numero_venta), '0') AS p_hasta_impreso,
+					COALESCE(SUM(v.sumas), 0.00) AS p_venta_gravada,
+					COALESCE(SUM(v.iva), 0.00) AS p_venta_iva,
+					COALESCE(SUM(v.exento), 0.00) AS p_total_exento,
+					COALESCE(SUM(v.sumas + v.iva), 0.00) AS p_total_gravado,
+					COALESCE(SUM((v.sumas + v.iva + v.exento) - v.descuento), 0.00) AS p_total_venta
+				FROM venta v
+				WHERE DATE_FORMAT(v.fecha_venta, '%m-%Y') = :date
+				  AND v.estado = 1";
 				$stmt = $dbconec->prepare($query);
 				$stmt->bindParam(":date",$date);
 				$stmt->execute();

@@ -1,6 +1,29 @@
 <?php
 
 	class Caja {
+		public function Caja_Abierta(): bool {
+
+			return CajaModel::Caja_Abierta();
+
+		}
+
+		public function Puede_Imprimir_Reporte(string $fecha): bool {
+
+			return CajaModel::Puede_Imprimir_Reporte($fecha);
+
+		}
+
+		public function Puede_Imprimir_Reporte_Id(int $idcaja): bool {
+			return CajaModel::Puede_Imprimir_Reporte_Id($idcaja);
+		}
+
+		public function Obtener_Caja_Reporte(int $idcaja): array {
+			return CajaModel::Obtener_Caja_Reporte($idcaja);
+		}
+
+		public function Obtener_Movimientos_Reporte(int $idcaja): array {
+			return CajaModel::Obtener_Movimientos_Reporte($idcaja);
+		}
 
 		public function Validar_Caja(){
 
