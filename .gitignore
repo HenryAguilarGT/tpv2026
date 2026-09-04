@@ -1,0 +1,10 @@
+# Configuración local y secretos
+config/.env
+
+# Archivos generados por el sistema operativo o el editor
+.DS_Store
+Thumbs.db
+*.swp
+
+# Logs locales nuevos (los logs históricos ya versionados no se ven afectados)
+*.log
