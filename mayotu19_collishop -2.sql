@@ -19,14 +19,14 @@ SET time_zone = "+00:00";
 /*!40101 SET NAMES utf8mb4 */;
 
 --
--- Base de datos: `henrpxit_pointofsale20_collishop`
+-- Base de datos: `root_collishop`
 --
 
 DELIMITER $$
 --
 -- Procedimientos
 --
-CREATE DEFINER=`henrpxit_pointofsale20`@`localhost` PROCEDURE `sp_abrir_caja` (IN `p_monto_apertura` DECIMAL(8,2))  BEGIN
+CREATE DEFINER=`root`@`localhost` PROCEDURE `sp_abrir_caja` (IN `p_monto_apertura` DECIMAL(8,2))  BEGIN
 	  IF NOT EXISTS (SELECT * FROM `caja` WHERE DATE_FORMAT(`fecha_apertura`,'%Y-%m-%d') = curdate()) THEN
 		INSERT INTO `caja`(`fecha_apertura`, `monto_apertura`)
 		VALUES (NOW(), p_monto_apertura);
@@ -37,7 +37,7 @@ CREATE DEFINER=`henrpxit_pointofsale20`@`localhost` PROCEDURE `sp_abrir_caja` (I
 	  END IF;
 END$$
 
-CREATE DEFINER=`henrpxit_pointofsale20`@`localhost` PROCEDURE `sp_abrir_inventario` ()  BEGIN
+CREATE DEFINER=`root`@`localhost` PROCEDURE `sp_abrir_inventario` ()  BEGIN
   DECLARE producto_count INT;
   SET producto_count = (SELECT COUNT(*) FROM producto);
 
@@ -71,7 +71,7 @@ CREATE DEFINER=`henrpxit_pointofsale20`@`localhost` PROCEDURE `sp_abrir_inventar
 	END IF;
 END$$
 
-CREATE DEFINER=`henrpxit_pointofsale20`@`localhost` PROCEDURE `sp_anular_apartado` (IN `p_idapartado` INT(11))  BEGIN
+CREATE DEFINER=`root`@`localhost` PROCEDURE `sp_anular_apartado` (IN `p_idapartado` INT(11))  BEGIN
 
 		DECLARE p_numero_apartado varchar(175);
 		DECLARE p_descripcion_movimiento varchar(80);
@@ -112,7 +112,7 @@ CREATE DEFINER=`henrpxit_pointofsale20`@`localhost` PROCEDURE `sp_anular_apartad
 
 END$$
 
-CREATE DEFINER=`henrpxit_pointofsale20`@`localhost` PROCEDURE `sp_anular_compra` (IN `p_idcompra` INT(11))  BEGIN
+CREATE DEFINER=`root`@`localhost` PROCEDURE `sp_anular_compra` (IN `p_idcompra` INT(11))  BEGIN
 
 		DELETE FROM entrada
         WHERE idcompra = p_idcompra;
@@ -142,7 +142,7 @@ CREATE DEFINER=`henrpxit_pointofsale20`@`localhost` PROCEDURE `sp_anular_compra`
 
 END$$
 
-CREATE DEFINER=`henrpxit_pointofsale20`@`localhost` PROCEDURE `sp_anular_venta` (IN `p_idventa` INT(11))  BEGIN
+CREATE DEFINER=`root`@`localhost` PROCEDURE `sp_anular_venta` (IN `p_idventa` INT(11))  BEGIN
 
 	DECLARE p_numero_comprobante INT;
 	DECLARE p_tipo_comprobante tinyint(1);
@@ -373,7 +373,7 @@ CREATE DEFINER=`henrpxit_pointofsale20`@`localhost` PROCEDURE `sp_anular_venta` 
 
 END$$
 
-CREATE DEFINER=`henrpxit_pointofsale20`@`localhost` PROCEDURE `sp_cerrar_caja` (IN `p_monto_cierre` DECIMAL(8,2))  BEGIN
+CREATE DEFINER=`root`@`localhost` PROCEDURE `sp_cerrar_caja` (IN `p_monto_cierre` DECIMAL(8,2))  BEGIN
 
    DECLARE p_idcaja int(11);
    SET p_idcaja = (SELECT idcaja FROM `caja` WHERE DATE(fecha_apertura) = CURDATE());
@@ -385,12 +385,12 @@ CREATE DEFINER=`henrpxit_pointofsale20`@`localhost` PROCEDURE `sp_cerrar_caja` (
      WHERE idcaja = p_idcaja;
 END$$
 
-CREATE DEFINER=`henrpxit_pointofsale20`@`localhost` PROCEDURE `sp_cerrar_caja_manual` (IN `p_id` INT)  BEGIN
+CREATE DEFINER=`root`@`localhost` PROCEDURE `sp_cerrar_caja_manual` (IN `p_id` INT)  BEGIN
 	UPDATE caja SET
     estado = 0 WHERE idcaja = p_id;
 END$$
 
-CREATE DEFINER=`henrpxit_pointofsale20`@`localhost` PROCEDURE `sp_cerrar_inventario` ()  BEGIN
+CREATE DEFINER=`root`@`localhost` PROCEDURE `sp_cerrar_inventario` ()  BEGIN
 
 		UPDATE `inventario` SET
 		`estado` = 0 WHERE `estado` = 1
@@ -401,7 +401,7 @@ CREATE DEFINER=`henrpxit_pointofsale20`@`localhost` PROCEDURE `sp_cerrar_inventa
 
 	END$$
 
-CREATE DEFINER=`henrpxit_pointofsale20`@`localhost` PROCEDURE `sp_cerrar_inventario_manual` ()  BEGIN
+CREATE DEFINER=`root`@`localhost` PROCEDURE `sp_cerrar_inventario_manual` ()  BEGIN
 
 		UPDATE `inventario` SET
 		`estado` = 0 WHERE `estado` = 1
@@ -412,7 +412,7 @@ CREATE DEFINER=`henrpxit_pointofsale20`@`localhost` PROCEDURE `sp_cerrar_inventa
 
 	END$$
 
-CREATE DEFINER=`henrpxit_pointofsale20`@`localhost` PROCEDURE `sp_compras_anual` ()  BEGIN
+CREATE DEFINER=`root`@`localhost` PROCEDURE `sp_compras_anual` ()  BEGIN
 
 	DECLARE count_compra INT;
     SET count_compra = (SELECT COUNT(*) FROM compra WHERE estado = 1);
@@ -433,7 +433,7 @@ CREATE DEFINER=`henrpxit_pointofsale20`@`localhost` PROCEDURE `sp_compras_anual`
 
 END$$
 
-CREATE DEFINER=`henrpxit_pointofsale20`@`localhost` PROCEDURE `sp_consulta_apartados` (IN `p_criterio` VARCHAR(10), IN `p_date` VARCHAR(10), IN `p_date2` VARCHAR(10), IN `p_estado` VARCHAR(2))  BEGIN
+CREATE DEFINER=`root`@`localhost` PROCEDURE `sp_consulta_apartados` (IN `p_criterio` VARCHAR(10), IN `p_date` VARCHAR(10), IN `p_date2` VARCHAR(10), IN `p_estado` VARCHAR(2))  BEGIN
 
 		IF(p_criterio = 'MES') THEN
 
@@ -519,7 +519,7 @@ CREATE DEFINER=`henrpxit_pointofsale20`@`localhost` PROCEDURE `sp_consulta_apart
 
 	END$$
 
-CREATE DEFINER=`henrpxit_pointofsale20`@`localhost` PROCEDURE `sp_consulta_apartados_detalle` (IN `p_criterio` VARCHAR(10), IN `p_date` VARCHAR(10), IN `p_date2` VARCHAR(10), IN `p_estado` VARCHAR(2))  BEGIN
+CREATE DEFINER=`root`@`localhost` PROCEDURE `sp_consulta_apartados_detalle` (IN `p_criterio` VARCHAR(10), IN `p_date` VARCHAR(10), IN `p_date2` VARCHAR(10), IN `p_estado` VARCHAR(2))  BEGIN
 
 
 		IF(p_criterio = 'MES') THEN
@@ -654,7 +654,7 @@ CREATE DEFINER=`henrpxit_pointofsale20`@`localhost` PROCEDURE `sp_consulta_apart
 
 	END$$
 
-CREATE DEFINER=`henrpxit_pointofsale20`@`localhost` PROCEDURE `sp_consulta_apartados_totales` (IN `p_criterio` VARCHAR(10), IN `p_date` VARCHAR(10), IN `p_date2` VARCHAR(10), IN `p_estado` VARCHAR(2))  BEGIN
+CREATE DEFINER=`root`@`localhost` PROCEDURE `sp_consulta_apartados_totales` (IN `p_criterio` VARCHAR(10), IN `p_date` VARCHAR(10), IN `p_date2` VARCHAR(10), IN `p_estado` VARCHAR(2))  BEGIN
 
 		IF(p_criterio = 'MES') THEN
 
@@ -758,7 +758,7 @@ CREATE DEFINER=`henrpxit_pointofsale20`@`localhost` PROCEDURE `sp_consulta_apart
 
 	END$$
 
-CREATE DEFINER=`henrpxit_pointofsale20`@`localhost` PROCEDURE `sp_consulta_compras` (IN `p_criterio` VARCHAR(10), IN `p_date` VARCHAR(10), IN `p_date2` VARCHAR(10), IN `p_estado` VARCHAR(2), IN `p_pago` VARCHAR(2))  BEGIN
+CREATE DEFINER=`root`@`localhost` PROCEDURE `sp_consulta_compras` (IN `p_criterio` VARCHAR(10), IN `p_date` VARCHAR(10), IN `p_date2` VARCHAR(10), IN `p_estado` VARCHAR(2), IN `p_pago` VARCHAR(2))  BEGIN
 
 		IF(p_criterio = 'MES') THEN
 
@@ -877,7 +877,7 @@ CREATE DEFINER=`henrpxit_pointofsale20`@`localhost` PROCEDURE `sp_consulta_compr
 
 	END$$
 
-CREATE DEFINER=`henrpxit_pointofsale20`@`localhost` PROCEDURE `sp_consulta_compras_detalle` (IN `p_criterio` VARCHAR(10), IN `p_date` VARCHAR(10), IN `p_date2` VARCHAR(10), IN `p_estado` VARCHAR(2), IN `p_pago` VARCHAR(2))  BEGIN
+CREATE DEFINER=`root`@`localhost` PROCEDURE `sp_consulta_compras_detalle` (IN `p_criterio` VARCHAR(10), IN `p_date` VARCHAR(10), IN `p_date2` VARCHAR(10), IN `p_estado` VARCHAR(2), IN `p_pago` VARCHAR(2))  BEGIN
 
 		IF(p_criterio = 'MES') THEN
 
@@ -1012,7 +1012,7 @@ CREATE DEFINER=`henrpxit_pointofsale20`@`localhost` PROCEDURE `sp_consulta_compr
 
 	END$$
 
-CREATE DEFINER=`henrpxit_pointofsale20`@`localhost` PROCEDURE `sp_consulta_compras_totales` (IN `p_criterio` VARCHAR(10), IN `p_date` VARCHAR(10), IN `p_date2` VARCHAR(10), IN `p_estado` VARCHAR(2), IN `p_pago` VARCHAR(2))  BEGIN
+CREATE DEFINER=`root`@`localhost` PROCEDURE `sp_consulta_compras_totales` (IN `p_criterio` VARCHAR(10), IN `p_date` VARCHAR(10), IN `p_date2` VARCHAR(10), IN `p_estado` VARCHAR(2), IN `p_pago` VARCHAR(2))  BEGIN
 
 		IF(p_criterio = 'MES') THEN
 
@@ -1148,13 +1148,13 @@ CREATE DEFINER=`henrpxit_pointofsale20`@`localhost` PROCEDURE `sp_consulta_compr
 
 	END$$
 
-CREATE DEFINER=`henrpxit_pointofsale20`@`localhost` PROCEDURE `sp_consulta_historico_precios` (IN `p_idproducto` INT(11))  BEGIN
+CREATE DEFINER=`root`@`localhost` PROCEDURE `sp_consulta_historico_precios` (IN `p_idproducto` INT(11))  BEGIN
 
 		SELECT * FROM view_historico_precios WHERE idproducto = p_idproducto;
 
 	END$$
 
-CREATE DEFINER=`henrpxit_pointofsale20`@`localhost` PROCEDURE `sp_consulta_precio_mas_bajo` (IN `p_idproducto` INT(11))  BEGIN
+CREATE DEFINER=`root`@`localhost` PROCEDURE `sp_consulta_precio_mas_bajo` (IN `p_idproducto` INT(11))  BEGIN
 
 		SELECT * FROM view_historico_precios WHERE idproducto = p_idproducto
         AND precio_comprado = (SELECT MIN(precio_comprado) FROM  view_historico_precios
@@ -1162,7 +1162,7 @@ CREATE DEFINER=`henrpxit_pointofsale20`@`localhost` PROCEDURE `sp_consulta_preci
 
 	END$$
 
-CREATE DEFINER=`henrpxit_pointofsale20`@`localhost` PROCEDURE `sp_consulta_ventas` (IN `p_criterio` VARCHAR(10), IN `p_date` VARCHAR(10), IN `p_date2` VARCHAR(10), IN `p_estado` VARCHAR(2))  BEGIN
+CREATE DEFINER=`root`@`localhost` PROCEDURE `sp_consulta_ventas` (IN `p_criterio` VARCHAR(10), IN `p_date` VARCHAR(10), IN `p_date2` VARCHAR(10), IN `p_estado` VARCHAR(2))  BEGIN
 
 		IF(p_criterio = 'MES') THEN
 
@@ -1247,7 +1247,7 @@ CREATE DEFINER=`henrpxit_pointofsale20`@`localhost` PROCEDURE `sp_consulta_venta
 
 	END$$
 
-CREATE DEFINER=`henrpxit_pointofsale20`@`localhost` PROCEDURE `sp_consulta_ventas_detalle` (IN `p_criterio` VARCHAR(10), IN `p_date` VARCHAR(10), IN `p_date2` VARCHAR(10), IN `p_estado` VARCHAR(2))  BEGIN
+CREATE DEFINER=`root`@`localhost` PROCEDURE `sp_consulta_ventas_detalle` (IN `p_criterio` VARCHAR(10), IN `p_date` VARCHAR(10), IN `p_date2` VARCHAR(10), IN `p_estado` VARCHAR(2))  BEGIN
 
 
 		IF(p_criterio = 'MES') THEN
@@ -1384,7 +1384,7 @@ CREATE DEFINER=`henrpxit_pointofsale20`@`localhost` PROCEDURE `sp_consulta_venta
 
 	END$$
 
-CREATE DEFINER=`henrpxit_pointofsale20`@`localhost` PROCEDURE `sp_consulta_ventas_totales` (IN `p_criterio` VARCHAR(10), IN `p_date` VARCHAR(10), IN `p_date2` VARCHAR(10), IN `p_estado` VARCHAR(2))  BEGIN
+CREATE DEFINER=`root`@`localhost` PROCEDURE `sp_consulta_ventas_totales` (IN `p_criterio` VARCHAR(10), IN `p_date` VARCHAR(10), IN `p_date2` VARCHAR(10), IN `p_estado` VARCHAR(2))  BEGIN
 
 		IF(p_criterio = 'MES') THEN
 
@@ -1488,7 +1488,7 @@ CREATE DEFINER=`henrpxit_pointofsale20`@`localhost` PROCEDURE `sp_consulta_venta
 
 	END$$
 
-CREATE DEFINER=`henrpxit_pointofsale20`@`localhost` PROCEDURE `sp_corte_z_day` (IN `p_day` DATE)  BEGIN
+CREATE DEFINER=`root`@`localhost` PROCEDURE `sp_corte_z_day` (IN `p_day` DATE)  BEGIN
 
 	DECLARE p_desde_impreso INT;
     DECLARE p_hasta_impreso INT;
@@ -1554,7 +1554,7 @@ CREATE DEFINER=`henrpxit_pointofsale20`@`localhost` PROCEDURE `sp_corte_z_day` (
     END IF;
 END$$
 
-CREATE DEFINER=`henrpxit_pointofsale20`@`localhost` PROCEDURE `sp_corte_z_mes` (IN `p_month` VARCHAR(7))  BEGIN
+CREATE DEFINER=`root`@`localhost` PROCEDURE `sp_corte_z_mes` (IN `p_month` VARCHAR(7))  BEGIN
 
 	DECLARE p_desde_impreso INT;
     DECLARE p_hasta_impreso INT;
@@ -1620,7 +1620,7 @@ CREATE DEFINER=`henrpxit_pointofsale20`@`localhost` PROCEDURE `sp_corte_z_mes` (
     END IF;
 END$$
 
-CREATE DEFINER=`henrpxit_pointofsale20`@`localhost` PROCEDURE `sp_count_apartados` (IN `p_criterio` VARCHAR(10), IN `p_date` VARCHAR(10), IN `p_date2` VARCHAR(10))  BEGIN
+CREATE DEFINER=`root`@`localhost` PROCEDURE `sp_count_apartados` (IN `p_criterio` VARCHAR(10), IN `p_date` VARCHAR(10), IN `p_date2` VARCHAR(10))  BEGIN
 
        DECLARE apartados_anuladas INT;
        DECLARE apartados_vigentes INT;
@@ -1694,7 +1694,7 @@ CREATE DEFINER=`henrpxit_pointofsale20`@`localhost` PROCEDURE `sp_count_apartado
 
 END$$
 
-CREATE DEFINER=`henrpxit_pointofsale20`@`localhost` PROCEDURE `sp_count_compras` (IN `p_criterio` VARCHAR(10), IN `p_date` VARCHAR(10), IN `p_date2` VARCHAR(10))  BEGIN
+CREATE DEFINER=`root`@`localhost` PROCEDURE `sp_count_compras` (IN `p_criterio` VARCHAR(10), IN `p_date` VARCHAR(10), IN `p_date2` VARCHAR(10))  BEGIN
 
         DECLARE compras_anuladas INT;
         DECLARE compras_vigentes INT;
@@ -1766,7 +1766,7 @@ CREATE DEFINER=`henrpxit_pointofsale20`@`localhost` PROCEDURE `sp_count_compras`
 
 END$$
 
-CREATE DEFINER=`henrpxit_pointofsale20`@`localhost` PROCEDURE `sp_count_cotizaciones` (IN `p_date` VARCHAR(10), IN `p_date2` VARCHAR(10))  BEGIN
+CREATE DEFINER=`root`@`localhost` PROCEDURE `sp_count_cotizaciones` (IN `p_date` VARCHAR(10), IN `p_date2` VARCHAR(10))  BEGIN
 
 		IF (p_date = '' AND p_date2 = '') THEN
 
@@ -1783,7 +1783,7 @@ CREATE DEFINER=`henrpxit_pointofsale20`@`localhost` PROCEDURE `sp_count_cotizaci
 
 END$$
 
-CREATE DEFINER=`henrpxit_pointofsale20`@`localhost` PROCEDURE `sp_count_creditos` ()  BEGIN
+CREATE DEFINER=`root`@`localhost` PROCEDURE `sp_count_creditos` ()  BEGIN
 
     DECLARE count_pendientes int;
     DECLARE count_pagados int;
@@ -1795,7 +1795,7 @@ CREATE DEFINER=`henrpxit_pointofsale20`@`localhost` PROCEDURE `sp_count_creditos
 
 END$$
 
-CREATE DEFINER=`henrpxit_pointofsale20`@`localhost` PROCEDURE `sp_count_creditos_proveedor` ()  BEGIN
+CREATE DEFINER=`root`@`localhost` PROCEDURE `sp_count_creditos_proveedor` ()  BEGIN
 
     DECLARE count_pendientes int;
     DECLARE count_pagados int;
@@ -1807,7 +1807,7 @@ CREATE DEFINER=`henrpxit_pointofsale20`@`localhost` PROCEDURE `sp_count_creditos
 
 END$$
 
-CREATE DEFINER=`henrpxit_pointofsale20`@`localhost` PROCEDURE `sp_count_ordenes` (IN `p_date` VARCHAR(10), IN `p_date2` VARCHAR(10))  BEGIN
+CREATE DEFINER=`root`@`localhost` PROCEDURE `sp_count_ordenes` (IN `p_date` VARCHAR(10), IN `p_date2` VARCHAR(10))  BEGIN
 
  IF (p_date = '' AND p_date2 = '') THEN
 		SELECT COUNT(*) as total_ordenes FROM view_taller ORDER BY fecha_ingreso DESC;
@@ -1818,7 +1818,7 @@ CREATE DEFINER=`henrpxit_pointofsale20`@`localhost` PROCEDURE `sp_count_ordenes`
 
 END$$
 
-CREATE DEFINER=`henrpxit_pointofsale20`@`localhost` PROCEDURE `sp_count_ventas` (IN `p_criterio` VARCHAR(10), IN `p_date` VARCHAR(10), IN `p_date2` VARCHAR(10))  BEGIN
+CREATE DEFINER=`root`@`localhost` PROCEDURE `sp_count_ventas` (IN `p_criterio` VARCHAR(10), IN `p_date` VARCHAR(10), IN `p_date2` VARCHAR(10))  BEGIN
 
         DECLARE ventas_anuladas INT;
         DECLARE ventas_vigentes INT;
@@ -1903,7 +1903,7 @@ CREATE DEFINER=`henrpxit_pointofsale20`@`localhost` PROCEDURE `sp_count_ventas` 
 
 END$$
 
-CREATE DEFINER=`henrpxit_pointofsale20`@`localhost` PROCEDURE `sp_delete_abono` (IN `p_idabono` INT(11))  BEGIN
+CREATE DEFINER=`root`@`localhost` PROCEDURE `sp_delete_abono` (IN `p_idabono` INT(11))  BEGIN
 
 	DECLARE p_monto_abono decimal(8,2);
     DECLARE p_idcredito INT;
@@ -1934,7 +1934,7 @@ CREATE DEFINER=`henrpxit_pointofsale20`@`localhost` PROCEDURE `sp_delete_abono` 
 	WHERE `idabono` = p_idabono;
 END$$
 
-CREATE DEFINER=`henrpxit_pointofsale20`@`localhost` PROCEDURE `sp_delete_abono_proveedor` (IN `p_idabonoproveedor` INT(11))  BEGIN
+CREATE DEFINER=`root`@`localhost` PROCEDURE `sp_delete_abono_proveedor` (IN `p_idabonoproveedor` INT(11))  BEGIN
 
 	DECLARE p_monto_abono decimal(8,2);
     DECLARE p_idcreditoproveedor INT;
@@ -1965,22 +1965,22 @@ CREATE DEFINER=`henrpxit_pointofsale20`@`localhost` PROCEDURE `sp_delete_abono_p
 	WHERE `idabonoproveedor` = p_idabonoproveedor;
 END$$
 
-CREATE DEFINER=`henrpxit_pointofsale20`@`localhost` PROCEDURE `sp_delete_cotizacion` (IN `p_idcotizacion` INT(11))  BEGIN
+CREATE DEFINER=`root`@`localhost` PROCEDURE `sp_delete_cotizacion` (IN `p_idcotizacion` INT(11))  BEGIN
 DELETE FROM `cotizacion`
 WHERE `idcotizacion` = p_idcotizacion;
 END$$
 
-CREATE DEFINER=`henrpxit_pointofsale20`@`localhost` PROCEDURE `sp_delete_ordentaller` (IN `p_idorden` INT(11))  BEGIN
+CREATE DEFINER=`root`@`localhost` PROCEDURE `sp_delete_ordentaller` (IN `p_idorden` INT(11))  BEGIN
 	DELETE FROM `ordentaller`
 	WHERE `idorden` = p_idorden;
 END$$
 
-CREATE DEFINER=`henrpxit_pointofsale20`@`localhost` PROCEDURE `sp_delete_perecedero` (IN `p_fecha_vencimiento` DATE, IN `p_idproducto` INT(11))  BEGIN
+CREATE DEFINER=`root`@`localhost` PROCEDURE `sp_delete_perecedero` (IN `p_fecha_vencimiento` DATE, IN `p_idproducto` INT(11))  BEGIN
 	DELETE FROM `perecedero` WHERE `idproducto` =  p_idproducto
     AND `fecha_vencimiento` = p_fecha_vencimiento;
 END$$
 
-CREATE DEFINER=`henrpxit_pointofsale20`@`localhost` PROCEDURE `sp_descontar_perecedero` (IN `p_idproducto` INT(11), IN `p_cantidad` DECIMAL(8,2), IN `p_fecha_vencimiento` DATE)  BEGIN
+CREATE DEFINER=`root`@`localhost` PROCEDURE `sp_descontar_perecedero` (IN `p_idproducto` INT(11), IN `p_cantidad` DECIMAL(8,2), IN `p_fecha_vencimiento` DATE)  BEGIN
 
     DECLARE p_cantidad_perecedero DECIMAL(8,2);
     DECLARE p_resta DECIMAL(8,2);
@@ -2008,7 +2008,7 @@ CREATE DEFINER=`henrpxit_pointofsale20`@`localhost` PROCEDURE `sp_descontar_pere
 
 END$$
 
-CREATE DEFINER=`henrpxit_pointofsale20`@`localhost` PROCEDURE `sp_detalle_imprimir_factura_venta` (IN `p_idventa` INT(11))  BEGIN
+CREATE DEFINER=`root`@`localhost` PROCEDURE `sp_detalle_imprimir_factura_venta` (IN `p_idventa` INT(11))  BEGIN
 
 		DECLARE p_idmax int;
         SET p_idmax = (SELECT MAX(idventa) FROM venta);
@@ -2034,7 +2034,7 @@ CREATE DEFINER=`henrpxit_pointofsale20`@`localhost` PROCEDURE `sp_detalle_imprim
 
 	END$$
 
-CREATE DEFINER=`henrpxit_pointofsale20`@`localhost` PROCEDURE `sp_detalle_imprimir_ticket_apartado` (IN `p_idapartado` INT(11))  BEGIN
+CREATE DEFINER=`root`@`localhost` PROCEDURE `sp_detalle_imprimir_ticket_apartado` (IN `p_idapartado` INT(11))  BEGIN
 
 		DECLARE p_idmax int;
 				SET p_idmax = (SELECT MAX(idapartado) FROM apartado);
@@ -2058,7 +2058,7 @@ CREATE DEFINER=`henrpxit_pointofsale20`@`localhost` PROCEDURE `sp_detalle_imprim
 
 	END$$
 
-CREATE DEFINER=`henrpxit_pointofsale20`@`localhost` PROCEDURE `sp_detalle_imprimir_ticket_venta` (IN `p_idventa` INT(11))  BEGIN
+CREATE DEFINER=`root`@`localhost` PROCEDURE `sp_detalle_imprimir_ticket_venta` (IN `p_idventa` INT(11))  BEGIN
 
 		DECLARE p_idmax int;
         SET p_idmax = (SELECT MAX(idventa) FROM venta);
@@ -2082,7 +2082,7 @@ CREATE DEFINER=`henrpxit_pointofsale20`@`localhost` PROCEDURE `sp_detalle_imprim
 
 	END$$
 
-CREATE DEFINER=`henrpxit_pointofsale20`@`localhost` PROCEDURE `sp_devolver_productos_apartados` ()  BEGIN
+CREATE DEFINER=`root`@`localhost` PROCEDURE `sp_devolver_productos_apartados` ()  BEGIN
 
 		DECLARE i int;
         DECLARE temp_id INT;
@@ -2116,7 +2116,7 @@ CREATE DEFINER=`henrpxit_pointofsale20`@`localhost` PROCEDURE `sp_devolver_produ
 
 	END$$
 
-CREATE DEFINER=`henrpxit_pointofsale20`@`localhost` PROCEDURE `sp_fechas_vencimiento` (IN `p_idproducto` INT(11))  BEGIN
+CREATE DEFINER=`root`@`localhost` PROCEDURE `sp_fechas_vencimiento` (IN `p_idproducto` INT(11))  BEGIN
 
    SELECT cantidad_perecedero, DATE_FORMAT(fecha_vencimiento,'%d/%m/%Y') as fecha_vencimiento FROM perecedero
    WHERE idproducto = p_idproducto
@@ -2124,7 +2124,7 @@ CREATE DEFINER=`henrpxit_pointofsale20`@`localhost` PROCEDURE `sp_fechas_vencimi
 
 END$$
 
-CREATE DEFINER=`henrpxit_pointofsale20`@`localhost` PROCEDURE `sp_finalizar_venta` (IN `p_idventa` INT(11))  BEGIN
+CREATE DEFINER=`root`@`localhost` PROCEDURE `sp_finalizar_venta` (IN `p_idventa` INT(11))  BEGIN
 
 	DECLARE p_total DECIMAL(8,2);
     DECLARE p_descr_salida varchar(150);
@@ -2176,7 +2176,7 @@ CREATE DEFINER=`henrpxit_pointofsale20`@`localhost` PROCEDURE `sp_finalizar_vent
 
 END$$
 
-CREATE DEFINER=`henrpxit_pointofsale20`@`localhost` PROCEDURE `sp_historico_caja` (IN `p_date` VARCHAR(10), IN `p_date2` VARCHAR(10))  BEGIN
+CREATE DEFINER=`root`@`localhost` PROCEDURE `sp_historico_caja` (IN `p_date` VARCHAR(10), IN `p_date2` VARCHAR(10))  BEGIN
     IF (p_date = '' AND p_date2 = '') THEN
 		SELECT * FROM caja ORDER BY fecha_apertura DESC;
 	ELSE
@@ -2185,7 +2185,7 @@ CREATE DEFINER=`henrpxit_pointofsale20`@`localhost` PROCEDURE `sp_historico_caja
     END IF;
 END$$
 
-CREATE DEFINER=`henrpxit_pointofsale20`@`localhost` PROCEDURE `sp_imprimir_ticket` (IN `p_idventa` INT(11))  BEGIN
+CREATE DEFINER=`root`@`localhost` PROCEDURE `sp_imprimir_ticket` (IN `p_idventa` INT(11))  BEGIN
 
 
         DECLARE p_idmax int;
@@ -2330,7 +2330,7 @@ CREATE DEFINER=`henrpxit_pointofsale20`@`localhost` PROCEDURE `sp_imprimir_ticke
 
 	END$$
 
-CREATE DEFINER=`henrpxit_pointofsale20`@`localhost` PROCEDURE `sp_imprimir_ticket_abono` (IN `p_idabono` INT(11))  BEGIN
+CREATE DEFINER=`root`@`localhost` PROCEDURE `sp_imprimir_ticket_abono` (IN `p_idabono` INT(11))  BEGIN
 
 
         DECLARE p_idmax int;
@@ -2419,7 +2419,7 @@ CREATE DEFINER=`henrpxit_pointofsale20`@`localhost` PROCEDURE `sp_imprimir_ticke
 
 	END$$
 
-CREATE DEFINER=`henrpxit_pointofsale20`@`localhost` PROCEDURE `sp_imprimir_ticket_abono_proveedor` (IN `p_idabonoproveedor` INT(11))  BEGIN
+CREATE DEFINER=`root`@`localhost` PROCEDURE `sp_imprimir_ticket_abono_proveedor` (IN `p_idabonoproveedor` INT(11))  BEGIN
 
 
         DECLARE p_idmax int;
@@ -2509,7 +2509,7 @@ CREATE DEFINER=`henrpxit_pointofsale20`@`localhost` PROCEDURE `sp_imprimir_ticke
 
 	END$$
 
-CREATE DEFINER=`henrpxit_pointofsale20`@`localhost` PROCEDURE `sp_imprimir_ticket_apartado` (IN `p_idapartado` INT(11))  BEGIN
+CREATE DEFINER=`root`@`localhost` PROCEDURE `sp_imprimir_ticket_apartado` (IN `p_idapartado` INT(11))  BEGIN
 
 
         DECLARE p_idmax int;
@@ -2603,7 +2603,7 @@ CREATE DEFINER=`henrpxit_pointofsale20`@`localhost` PROCEDURE `sp_imprimir_ticke
 
 	END$$
 
-CREATE DEFINER=`henrpxit_pointofsale20`@`localhost` PROCEDURE `sp_insert_abono` (IN `p_idcredito` INT(11), IN `p_monto_abono` DECIMAL(8,2), IN `p_idusuario` INT(11))  BEGIN
+CREATE DEFINER=`root`@`localhost` PROCEDURE `sp_insert_abono` (IN `p_idcredito` INT(11), IN `p_monto_abono` DECIMAL(8,2), IN `p_idusuario` INT(11))  BEGIN
 DECLARE p_codigo_credito varchar(175);
 DECLARE p_monto_restante DECIMAL(8,2);
 DECLARE p_resta_montos DECIMAL(8,2);
@@ -2647,7 +2647,7 @@ END IF;
 
 END$$
 
-CREATE DEFINER=`henrpxit_pointofsale20`@`localhost` PROCEDURE `sp_insert_abono_proveedor` (IN `p_idcreditoproveedor` INT(11), IN `p_monto_abono` DECIMAL(8,2), IN `p_idusuario` INT(11))  BEGIN
+CREATE DEFINER=`root`@`localhost` PROCEDURE `sp_insert_abono_proveedor` (IN `p_idcreditoproveedor` INT(11), IN `p_monto_abono` DECIMAL(8,2), IN `p_idusuario` INT(11))  BEGIN
 DECLARE p_codigo_credito varchar(175);
 DECLARE p_monto_restante DECIMAL(8,2);
 DECLARE p_resta_montos DECIMAL(8,2);
@@ -2691,7 +2691,7 @@ END IF;
 
 END$$
 
-CREATE DEFINER=`henrpxit_pointofsale20`@`localhost` PROCEDURE `sp_insert_apartado` (IN `p_fecha_limite_retiro` DATETIME, IN `p_sumas` DECIMAL(8,2), IN `p_iva` DECIMAL(8,2), IN `p_exento` DECIMAL(8,2), IN `p_retenido` DECIMAL(8,2), IN `p_descuento` DECIMAL(8,2), IN `p_total` DECIMAL(8,2), IN `p_abonado_apartado` DECIMAL(8,2), IN `p_restante_pagar` DECIMAL(8,2), IN `p_sonletras` VARCHAR(150), IN `p_idcliente` INT(11), IN `p_idusuario` INT(11))  BEGIN
+CREATE DEFINER=`root`@`localhost` PROCEDURE `sp_insert_apartado` (IN `p_fecha_limite_retiro` DATETIME, IN `p_sumas` DECIMAL(8,2), IN `p_iva` DECIMAL(8,2), IN `p_exento` DECIMAL(8,2), IN `p_retenido` DECIMAL(8,2), IN `p_descuento` DECIMAL(8,2), IN `p_total` DECIMAL(8,2), IN `p_abonado_apartado` DECIMAL(8,2), IN `p_restante_pagar` DECIMAL(8,2), IN `p_sonletras` VARCHAR(150), IN `p_idcliente` INT(11), IN `p_idusuario` INT(11))  BEGIN
 	INSERT INTO `apartado`(`fecha_apartado`,
 	`fecha_limite_retiro`, `sumas`, `iva`, `exento`, `retenido`, `descuento`,
 	`total`, `abonado_apartado`, `restante_pagar`, `sonletras`,`idcliente`, `idusuario`)
@@ -2703,7 +2703,7 @@ CREATE DEFINER=`henrpxit_pointofsale20`@`localhost` PROCEDURE `sp_insert_apartad
 
 END$$
 
-CREATE DEFINER=`henrpxit_pointofsale20`@`localhost` PROCEDURE `sp_insert_caja_apartado` (IN `p_monto_movimiento` DECIMAL(8,2))  BEGIN
+CREATE DEFINER=`root`@`localhost` PROCEDURE `sp_insert_caja_apartado` (IN `p_monto_movimiento` DECIMAL(8,2))  BEGIN
 
 
     DECLARE p_idcaja int(11);
@@ -2720,7 +2720,7 @@ CREATE DEFINER=`henrpxit_pointofsale20`@`localhost` PROCEDURE `sp_insert_caja_ap
 
 END$$
 
-CREATE DEFINER=`henrpxit_pointofsale20`@`localhost` PROCEDURE `sp_insert_caja_movimiento` (IN `p_tipo_movimiento` TINYINT(1), IN `p_monto_movimiento` DECIMAL(8,2), IN `p_descripcion_movimiento` VARCHAR(80))  BEGIN
+CREATE DEFINER=`root`@`localhost` PROCEDURE `sp_insert_caja_movimiento` (IN `p_tipo_movimiento` TINYINT(1), IN `p_monto_movimiento` DECIMAL(8,2), IN `p_descripcion_movimiento` VARCHAR(80))  BEGIN
     DECLARE p_idcaja int(11);
     DECLARE p_tipo_comprobante tinyint(1);
     DECLARE p_numero_comprobante int(11);
@@ -2735,7 +2735,7 @@ CREATE DEFINER=`henrpxit_pointofsale20`@`localhost` PROCEDURE `sp_insert_caja_mo
 
 END$$
 
-CREATE DEFINER=`henrpxit_pointofsale20`@`localhost` PROCEDURE `sp_insert_caja_venta` (IN `p_monto_movimiento` DECIMAL(8,2))  BEGIN
+CREATE DEFINER=`root`@`localhost` PROCEDURE `sp_insert_caja_venta` (IN `p_monto_movimiento` DECIMAL(8,2))  BEGIN
 	DECLARE p_idventa int(11);
     DECLARE p_idcaja int(11);
     DECLARE p_tipo_comprobante tinyint(1);
@@ -2766,14 +2766,14 @@ CREATE DEFINER=`henrpxit_pointofsale20`@`localhost` PROCEDURE `sp_insert_caja_ve
 
 END$$
 
-CREATE DEFINER=`henrpxit_pointofsale20`@`localhost` PROCEDURE `sp_insert_categoria` (IN `p_nombre_categoria` VARCHAR(120))  BEGIN
+CREATE DEFINER=`root`@`localhost` PROCEDURE `sp_insert_categoria` (IN `p_nombre_categoria` VARCHAR(120))  BEGIN
     IF NOT EXISTS (SELECT * FROM `categoria` WHERE `nombre_categoria` = p_nombre_categoria) THEN
 		INSERT INTO `categoria`(`nombre_categoria`)
 		VALUES (p_nombre_categoria);
     END IF;
 END$$
 
-CREATE DEFINER=`henrpxit_pointofsale20`@`localhost` PROCEDURE `sp_insert_cliente` (IN `p_nombre_cliente` VARCHAR(150), IN `p_numero_nit` VARCHAR(70), IN `p_numero_nrc` VARCHAR(45), IN `p_direccion_cliente` VARCHAR(100), IN `p_numero_telefono` VARCHAR(70), IN `p_email` VARCHAR(80), IN `p_giro` VARCHAR(80), IN `p_limite_credito` DECIMAL(8,2))  BEGIN
+CREATE DEFINER=`root`@`localhost` PROCEDURE `sp_insert_cliente` (IN `p_nombre_cliente` VARCHAR(150), IN `p_numero_nit` VARCHAR(70), IN `p_numero_nrc` VARCHAR(45), IN `p_direccion_cliente` VARCHAR(100), IN `p_numero_telefono` VARCHAR(70), IN `p_email` VARCHAR(80), IN `p_giro` VARCHAR(80), IN `p_limite_credito` DECIMAL(8,2))  BEGIN
 	IF NOT EXISTS (SELECT * FROM `cliente` WHERE `nombre_cliente` = p_nombre_cliente) THEN
 			INSERT INTO `cliente`(`nombre_cliente`, `numero_nit`,
 			`numero_nrc`, `direccion_cliente`, `numero_telefono`, `email`, `giro`,
@@ -2784,7 +2784,7 @@ CREATE DEFINER=`henrpxit_pointofsale20`@`localhost` PROCEDURE `sp_insert_cliente
 	END IF;
 END$$
 
-CREATE DEFINER=`henrpxit_pointofsale20`@`localhost` PROCEDURE `sp_insert_compra` (IN `p_fecha_compra` DATETIME, IN `p_idproveedor` INT(11), IN `p_tipo_pago` VARCHAR(75), IN `p_numero_comprobante` VARCHAR(60), IN `p_tipo_comprobante` VARCHAR(60), IN `p_fecha_comprobante` DATE, IN `p_sumas` DECIMAL(8,2), IN `p_iva` DECIMAL(8,2), IN `p_exento` DECIMAL(8,2), IN `p_retenido` DECIMAL(8,2), IN `p_total` DECIMAL(8,2), IN `p_sonletras` VARCHAR(150))  BEGIN
+CREATE DEFINER=`root`@`localhost` PROCEDURE `sp_insert_compra` (IN `p_fecha_compra` DATETIME, IN `p_idproveedor` INT(11), IN `p_tipo_pago` VARCHAR(75), IN `p_numero_comprobante` VARCHAR(60), IN `p_tipo_comprobante` VARCHAR(60), IN `p_fecha_comprobante` DATE, IN `p_sumas` DECIMAL(8,2), IN `p_iva` DECIMAL(8,2), IN `p_exento` DECIMAL(8,2), IN `p_retenido` DECIMAL(8,2), IN `p_total` DECIMAL(8,2), IN `p_sonletras` VARCHAR(150))  BEGIN
    IF NOT EXISTS (SELECT * FROM `compra` WHERE `fecha_comprobante` = p_fecha_comprobante
    AND `numero_comprobante` = p_numero_comprobante) THEN
 		INSERT INTO `compra`(`fecha_compra`, `idproveedor`, `tipo_pago`,
@@ -2799,14 +2799,14 @@ CREATE DEFINER=`henrpxit_pointofsale20`@`localhost` PROCEDURE `sp_insert_compra`
    end if;
 END$$
 
-CREATE DEFINER=`henrpxit_pointofsale20`@`localhost` PROCEDURE `sp_insert_comprobante` (IN `p_nombre_comprobante` VARCHAR(75))  BEGIN
+CREATE DEFINER=`root`@`localhost` PROCEDURE `sp_insert_comprobante` (IN `p_nombre_comprobante` VARCHAR(75))  BEGIN
    IF NOT EXISTS (SELECT * FROM `comprobante` WHERE `nombre_comprobante` = p_nombre_comprobante) THEN
 	INSERT INTO `comprobante`(`nombre_comprobante`)
 	VALUES (p_nombre_comprobante);
    END IF;
 END$$
 
-CREATE DEFINER=`henrpxit_pointofsale20`@`localhost` PROCEDURE `sp_insert_cotizacion` (IN `p_a_nombre` VARCHAR(175), IN `p_tipo_pago` VARCHAR(60), IN `p_entrega` VARCHAR(60), IN `p_sumas` DECIMAL(8,2), IN `p_iva` DECIMAL(8,2), IN `p_exento` DECIMAL(8,2), IN `p_retenido` DECIMAL(8,2), IN `p_descuento` DECIMAL(8,2), IN `p_total` DECIMAL(8,2), IN `p_sonletras` VARCHAR(150), IN `p_idusuario` INT(11), IN `p_idcliente` INT(11))  BEGIN
+CREATE DEFINER=`root`@`localhost` PROCEDURE `sp_insert_cotizacion` (IN `p_a_nombre` VARCHAR(175), IN `p_tipo_pago` VARCHAR(60), IN `p_entrega` VARCHAR(60), IN `p_sumas` DECIMAL(8,2), IN `p_iva` DECIMAL(8,2), IN `p_exento` DECIMAL(8,2), IN `p_retenido` DECIMAL(8,2), IN `p_descuento` DECIMAL(8,2), IN `p_total` DECIMAL(8,2), IN `p_sonletras` VARCHAR(150), IN `p_idusuario` INT(11), IN `p_idcliente` INT(11))  BEGIN
 INSERT INTO `cotizacion`(`fecha_cotizacion`, `a_nombre`,
 `tipo_pago`, `entrega`, `sumas`, `iva`,
 `exento`, `retenido`, `descuento`, `total`,
@@ -2817,7 +2817,7 @@ p_exento, p_retenido, p_descuento, p_total,
 p_sonletras, p_idusuario,p_idcliente);
 END$$
 
-CREATE DEFINER=`henrpxit_pointofsale20`@`localhost` PROCEDURE `sp_insert_credito_compra` (IN `p_monto_credito` DECIMAL(8,2), IN `p_idproveedor` INT(11))  BEGIN
+CREATE DEFINER=`root`@`localhost` PROCEDURE `sp_insert_credito_compra` (IN `p_monto_credito` DECIMAL(8,2), IN `p_idproveedor` INT(11))  BEGIN
 
     DECLARE p_idcompra int(11);
     DECLARE p_numero_compra varchar(175);
@@ -2836,7 +2836,7 @@ CREATE DEFINER=`henrpxit_pointofsale20`@`localhost` PROCEDURE `sp_insert_credito
 
 END$$
 
-CREATE DEFINER=`henrpxit_pointofsale20`@`localhost` PROCEDURE `sp_insert_credito_venta` (IN `p_monto_credito` DECIMAL(8,2), IN `p_idcliente` INT(11))  BEGIN
+CREATE DEFINER=`root`@`localhost` PROCEDURE `sp_insert_credito_venta` (IN `p_monto_credito` DECIMAL(8,2), IN `p_idcliente` INT(11))  BEGIN
 
     DECLARE p_idventa int(11);
     DECLARE p_numero_venta varchar(175);
@@ -2855,7 +2855,7 @@ CREATE DEFINER=`henrpxit_pointofsale20`@`localhost` PROCEDURE `sp_insert_credito
 
 END$$
 
-CREATE DEFINER=`henrpxit_pointofsale20`@`localhost` PROCEDURE `sp_insert_currency` (IN `p_CurrencyISO` VARCHAR(3), IN `p_Language` VARCHAR(3), IN `p_CurrencyName` VARCHAR(35), IN `p_Money` VARCHAR(30), IN `p_Symbol` VARCHAR(3))  BEGIN
+CREATE DEFINER=`root`@`localhost` PROCEDURE `sp_insert_currency` (IN `p_CurrencyISO` VARCHAR(3), IN `p_Language` VARCHAR(3), IN `p_CurrencyName` VARCHAR(35), IN `p_Money` VARCHAR(30), IN `p_Symbol` VARCHAR(3))  BEGIN
 IF NOT EXISTS (SELECT * FROM `currency` WHERE `CurrencyName` = p_CurrencyName) THEN
 		INSERT INTO `currency`(`CurrencyISO`, `Language`, `CurrencyName`,
 		`Money`, `Symbol`)
@@ -2864,7 +2864,7 @@ IF NOT EXISTS (SELECT * FROM `currency` WHERE `CurrencyName` = p_CurrencyName) T
     END IF;
 END$$
 
-CREATE DEFINER=`henrpxit_pointofsale20`@`localhost` PROCEDURE `sp_insert_detalleapartado` (IN `p_idproducto` INT(11), IN `p_cantidad` DECIMAL(8,2), IN `p_precio_unitario` DECIMAL(8,2), IN `p_exento` DECIMAL(8,2), IN `p_descuento` DECIMAL(8,2), IN `p_fecha_vence` DATE, IN `p_importe` DECIMAL(8,2))  BEGIN
+CREATE DEFINER=`root`@`localhost` PROCEDURE `sp_insert_detalleapartado` (IN `p_idproducto` INT(11), IN `p_cantidad` DECIMAL(8,2), IN `p_precio_unitario` DECIMAL(8,2), IN `p_exento` DECIMAL(8,2), IN `p_descuento` DECIMAL(8,2), IN `p_fecha_vence` DATE, IN `p_importe` DECIMAL(8,2))  BEGIN
 
 	DECLARE p_idapartado int(11);
     DECLARE p_numero_apartado VARCHAR(175);
@@ -3034,7 +3034,7 @@ CREATE DEFINER=`henrpxit_pointofsale20`@`localhost` PROCEDURE `sp_insert_detalle
 
 END$$
 
-CREATE DEFINER=`henrpxit_pointofsale20`@`localhost` PROCEDURE `sp_insert_detallecompra` (IN `p_idproducto` INT(11), IN `p_cantidad` DECIMAL(8,2), IN `p_precio_unitario` DECIMAL(8,2), IN `p_exento` DECIMAL(8,2), IN `p_fecha_vencimiento` DATE, IN `p_importe` DECIMAL(8,2))  BEGIN
+CREATE DEFINER=`root`@`localhost` PROCEDURE `sp_insert_detallecompra` (IN `p_idproducto` INT(11), IN `p_cantidad` DECIMAL(8,2), IN `p_precio_unitario` DECIMAL(8,2), IN `p_exento` DECIMAL(8,2), IN `p_fecha_vencimiento` DATE, IN `p_importe` DECIMAL(8,2))  BEGIN
 
 	DECLARE p_idcompra int(11);
 	DECLARE p_idproveedor int(11);
@@ -3222,7 +3222,7 @@ CREATE DEFINER=`henrpxit_pointofsale20`@`localhost` PROCEDURE `sp_insert_detalle
 
 END$$
 
-CREATE DEFINER=`henrpxit_pointofsale20`@`localhost` PROCEDURE `sp_insert_detallecotizacion` (IN `p_idproducto` INT(11), IN `p_cantidad` DECIMAL(8,2), IN `p_disponible` TINYINT(1), IN `p_precio_unitario` DECIMAL(8,2), IN `p_exento` DECIMAL(8,2), IN `p_descuento` DECIMAL(8,2), IN `p_importe` DECIMAL(8,2))  BEGIN
+CREATE DEFINER=`root`@`localhost` PROCEDURE `sp_insert_detallecotizacion` (IN `p_idproducto` INT(11), IN `p_cantidad` DECIMAL(8,2), IN `p_disponible` TINYINT(1), IN `p_precio_unitario` DECIMAL(8,2), IN `p_exento` DECIMAL(8,2), IN `p_descuento` DECIMAL(8,2), IN `p_importe` DECIMAL(8,2))  BEGIN
 	DECLARE p_idcotizacion int(11);
 	SET p_idcotizacion  = (SELECT MAX(idcotizacion) FROM cotizacion);
 
@@ -3241,7 +3241,7 @@ CREATE DEFINER=`henrpxit_pointofsale20`@`localhost` PROCEDURE `sp_insert_detalle
     END IF;
 END$$
 
-CREATE DEFINER=`henrpxit_pointofsale20`@`localhost` PROCEDURE `sp_insert_detalleventa` (IN `p_idproducto` INT(11), IN `p_cantidad` DECIMAL(8,2), IN `p_precio_unitario` DECIMAL(8,2), IN `p_exento` DECIMAL(8,2), IN `p_descuento` DECIMAL(8,2), IN `p_fecha_vence` DATE, IN `p_importe` DECIMAL(8,2))  BEGIN
+CREATE DEFINER=`root`@`localhost` PROCEDURE `sp_insert_detalleventa` (IN `p_idproducto` INT(11), IN `p_cantidad` DECIMAL(8,2), IN `p_precio_unitario` DECIMAL(8,2), IN `p_exento` DECIMAL(8,2), IN `p_descuento` DECIMAL(8,2), IN `p_fecha_vence` DATE, IN `p_importe` DECIMAL(8,2))  BEGIN
 
 	DECLARE p_idventa int(11);
     DECLARE p_idcomprobante int(11);
@@ -3416,7 +3416,7 @@ CREATE DEFINER=`henrpxit_pointofsale20`@`localhost` PROCEDURE `sp_insert_detalle
 
 END$$
 
-CREATE DEFINER=`henrpxit_pointofsale20`@`localhost` PROCEDURE `sp_insert_diagnostico` (IN `p_idorden` INT(11), IN `p_diagnostico` VARCHAR(200), IN `p_estado_aparato` VARCHAR(200), IN `p_repuestos` DECIMAL(8,2), IN `p_mano_obra` DECIMAL(8,2), IN `p_fecha_alta` DATETIME, IN `p_fecha_retiro` DATETIME, IN `p_ubicacion` VARCHAR(150), IN `p_parcial_pagar` DECIMAL(8,2))  BEGIN
+CREATE DEFINER=`root`@`localhost` PROCEDURE `sp_insert_diagnostico` (IN `p_idorden` INT(11), IN `p_diagnostico` VARCHAR(200), IN `p_estado_aparato` VARCHAR(200), IN `p_repuestos` DECIMAL(8,2), IN `p_mano_obra` DECIMAL(8,2), IN `p_fecha_alta` DATETIME, IN `p_fecha_retiro` DATETIME, IN `p_ubicacion` VARCHAR(150), IN `p_parcial_pagar` DECIMAL(8,2))  BEGIN
 	UPDATE `ordentaller`
 	SET `diagnostico` = p_diagnostico, `estado_aparato` = p_estado_aparato,
     `repuestos` = p_repuestos, `mano_obra` = p_mano_obra, `fecha_alta` = p_fecha_alta,
@@ -3424,7 +3424,7 @@ CREATE DEFINER=`henrpxit_pointofsale20`@`localhost` PROCEDURE `sp_insert_diagnos
 	WHERE `idorden` = p_idorden;
 END$$
 
-CREATE DEFINER=`henrpxit_pointofsale20`@`localhost` PROCEDURE `sp_insert_empleado` (IN `p_nombre_empleado` VARCHAR(90), IN `p_apellido_empleado` VARCHAR(90), IN `p_telefono_empleado` VARCHAR(70), IN `p_email_empleado` VARCHAR(80))  BEGIN
+CREATE DEFINER=`root`@`localhost` PROCEDURE `sp_insert_empleado` (IN `p_nombre_empleado` VARCHAR(90), IN `p_apellido_empleado` VARCHAR(90), IN `p_telefono_empleado` VARCHAR(70), IN `p_email_empleado` VARCHAR(80))  BEGIN
 	IF NOT EXISTS (SELECT * FROM `empleado` WHERE `nombre_empleado` = p_nombre_empleado AND
     `apellido_empleado` = p_apellido_empleado) THEN
 		INSERT INTO `empleado`(`nombre_empleado`, `apellido_empleado`,
@@ -3434,7 +3434,7 @@ CREATE DEFINER=`henrpxit_pointofsale20`@`localhost` PROCEDURE `sp_insert_emplead
 	END IF;
 END$$
 
-CREATE DEFINER=`henrpxit_pointofsale20`@`localhost` PROCEDURE `sp_insert_entrada` (IN `p_descripcion_entrada` VARCHAR(150), IN `p_cantidad_entrada` DECIMAL(8,2), IN `p_idproducto` INT(11))  BEGIN
+CREATE DEFINER=`root`@`localhost` PROCEDURE `sp_insert_entrada` (IN `p_descripcion_entrada` VARCHAR(150), IN `p_cantidad_entrada` DECIMAL(8,2), IN `p_idproducto` INT(11))  BEGIN
 
 	DECLARE p_precio_unitario_entrada decimal(8,2);
     DECLARE p_costo_total_entrada decimal(8,2);
@@ -3460,14 +3460,14 @@ CREATE DEFINER=`henrpxit_pointofsale20`@`localhost` PROCEDURE `sp_insert_entrada
 
 END$$
 
-CREATE DEFINER=`henrpxit_pointofsale20`@`localhost` PROCEDURE `sp_insert_marca` (IN `p_nombre_marca` VARCHAR(120))  BEGIN
+CREATE DEFINER=`root`@`localhost` PROCEDURE `sp_insert_marca` (IN `p_nombre_marca` VARCHAR(120))  BEGIN
   IF NOT EXISTS (SELECT * FROM `marca` WHERE `nombre_marca` = p_nombre_marca) THEN
 	INSERT INTO `marca`(`nombre_marca`)
 	VALUES (p_nombre_marca);
   END IF;
 END$$
 
-CREATE DEFINER=`henrpxit_pointofsale20`@`localhost` PROCEDURE `sp_insert_ordentaller` (IN `p_idcliente` INT(11), IN `p_aparato` VARCHAR(125), IN `p_modelo` VARCHAR(125), IN `p_idmarca` INT(11), IN `p_serie` VARCHAR(125), IN `p_idtecnico` INT(11), IN `p_averia` VARCHAR(200), IN `p_observaciones` VARCHAR(200), IN `p_deposito_revision` DECIMAL(8,2), IN `p_deposito_reparacion` DECIMAL(8,2), IN `p_parcial_pagar` DECIMAL(8,2))  BEGIN
+CREATE DEFINER=`root`@`localhost` PROCEDURE `sp_insert_ordentaller` (IN `p_idcliente` INT(11), IN `p_aparato` VARCHAR(125), IN `p_modelo` VARCHAR(125), IN `p_idmarca` INT(11), IN `p_serie` VARCHAR(125), IN `p_idtecnico` INT(11), IN `p_averia` VARCHAR(200), IN `p_observaciones` VARCHAR(200), IN `p_deposito_revision` DECIMAL(8,2), IN `p_deposito_reparacion` DECIMAL(8,2), IN `p_parcial_pagar` DECIMAL(8,2))  BEGIN
 	INSERT INTO `ordentaller`(`fecha_ingreso`, `idcliente`,
 	`aparato`, `modelo`, `idmarca`, `serie`, `idtecnico`, `averia`, `observaciones`, `deposito_revision`,
 	`deposito_reparacion`,`parcial_pagar`)
@@ -3477,7 +3477,7 @@ CREATE DEFINER=`henrpxit_pointofsale20`@`localhost` PROCEDURE `sp_insert_ordenta
 	p_deposito_reparacion,p_parcial_pagar);
 END$$
 
-CREATE DEFINER=`henrpxit_pointofsale20`@`localhost` PROCEDURE `sp_insert_parametro` (IN `p_nombre_empresa` VARCHAR(150), IN `p_propietario` VARCHAR(150), IN `p_numero_nit` VARCHAR(70), IN `p_numero_nrc` VARCHAR(70), IN `p_porcentaje_iva` DECIMAL(8,2), IN `p_porcentaje_retencion` DECIMAL(8,2), IN `p_monto_retencion` DECIMAL(8,2), IN `p_direccion_empresa` VARCHAR(200), IN `p_idcurrency` INT(11))  BEGIN
+CREATE DEFINER=`root`@`localhost` PROCEDURE `sp_insert_parametro` (IN `p_nombre_empresa` VARCHAR(150), IN `p_propietario` VARCHAR(150), IN `p_numero_nit` VARCHAR(70), IN `p_numero_nrc` VARCHAR(70), IN `p_porcentaje_iva` DECIMAL(8,2), IN `p_porcentaje_retencion` DECIMAL(8,2), IN `p_monto_retencion` DECIMAL(8,2), IN `p_direccion_empresa` VARCHAR(200), IN `p_idcurrency` INT(11))  BEGIN
 	   DECLARE contador INT;
 	   SET contador = (SELECT COUNT(*) FROM `parametro`);
 
@@ -3490,7 +3490,7 @@ CREATE DEFINER=`henrpxit_pointofsale20`@`localhost` PROCEDURE `sp_insert_paramet
 		END IF;
 END$$
 
-CREATE DEFINER=`henrpxit_pointofsale20`@`localhost` PROCEDURE `sp_insert_perecedero` (IN `p_fecha_vencimiento` DATE, IN `p_cantidad_perecedero` DECIMAL(8,2), IN `p_idproducto` INT(11))  BEGIN
+CREATE DEFINER=`root`@`localhost` PROCEDURE `sp_insert_perecedero` (IN `p_fecha_vencimiento` DATE, IN `p_cantidad_perecedero` DECIMAL(8,2), IN `p_idproducto` INT(11))  BEGIN
   IF NOT EXISTS (SELECT * FROM perecedero WHERE idproducto = p_idproducto
   AND fecha_vencimiento = p_fecha_vencimiento) THEN
 	INSERT INTO `perecedero`(`fecha_vencimiento`, `cantidad_perecedero`, `idproducto`)
@@ -3498,14 +3498,14 @@ CREATE DEFINER=`henrpxit_pointofsale20`@`localhost` PROCEDURE `sp_insert_pereced
   END IF;
 END$$
 
-CREATE DEFINER=`henrpxit_pointofsale20`@`localhost` PROCEDURE `sp_insert_presentacion` (IN `p_nombre_presentacion` VARCHAR(120), IN `p_siglas` VARCHAR(45))  BEGIN
+CREATE DEFINER=`root`@`localhost` PROCEDURE `sp_insert_presentacion` (IN `p_nombre_presentacion` VARCHAR(120), IN `p_siglas` VARCHAR(45))  BEGIN
   IF NOT EXISTS (SELECT * FROM `presentacion` WHERE `nombre_presentacion` = p_nombre_presentacion) THEN
 	INSERT INTO `presentacion`(`nombre_presentacion`,`siglas`)
 	VALUES (p_nombre_presentacion,p_siglas);
   END IF;
 END$$
 
-CREATE DEFINER=`henrpxit_pointofsale20`@`localhost` PROCEDURE `sp_insert_producto` (IN `p_codigo_barra` VARCHAR(200), IN `p_nombre_producto` VARCHAR(175), IN `p_precio_compra` DECIMAL(8,2), IN `p_precio_venta` DECIMAL(8,2), IN `p_precio_venta_mayoreo` DECIMAL(8,2), IN `p_precio_venta_3` DECIMAL(8,2), IN `p_stock` DECIMAL(8,2), IN `p_stock_min` DECIMAL(8,2), IN `p_idcategoria` INT(11), IN `p_idmarca` INT(11), IN `p_idpresentacion` INT(11), IN `p_exento` TINYINT(1), IN `p_inventariable` TINYINT(1), IN `p_perecedero` TINYINT(1))  BEGIN
+CREATE DEFINER=`root`@`localhost` PROCEDURE `sp_insert_producto` (IN `p_codigo_barra` VARCHAR(200), IN `p_nombre_producto` VARCHAR(175), IN `p_precio_compra` DECIMAL(8,2), IN `p_precio_venta` DECIMAL(8,2), IN `p_precio_venta_mayoreo` DECIMAL(8,2), IN `p_precio_venta_3` DECIMAL(8,2), IN `p_stock` DECIMAL(8,2), IN `p_stock_min` DECIMAL(8,2), IN `p_idcategoria` INT(11), IN `p_idmarca` INT(11), IN `p_idpresentacion` INT(11), IN `p_exento` TINYINT(1), IN `p_inventariable` TINYINT(1), IN `p_perecedero` TINYINT(1))  BEGIN
 
 	IF (p_inventariable = 1) THEN
 
@@ -3540,7 +3540,7 @@ THEN
    END IF;
 END$$
 
-CREATE DEFINER=`henrpxit_pointofsale20`@`localhost` PROCEDURE `sp_insert_proveedor` (IN `p_nombre_proveedor` VARCHAR(175), IN `p_numero_telefono` VARCHAR(70), IN `p_numero_nit` VARCHAR(70), IN `p_numero_nrc` VARCHAR(70), IN `p_nombre_contacto` VARCHAR(150), IN `p_telefono_contacto` VARCHAR(150))  BEGIN
+CREATE DEFINER=`root`@`localhost` PROCEDURE `sp_insert_proveedor` (IN `p_nombre_proveedor` VARCHAR(175), IN `p_numero_telefono` VARCHAR(70), IN `p_numero_nit` VARCHAR(70), IN `p_numero_nrc` VARCHAR(70), IN `p_nombre_contacto` VARCHAR(150), IN `p_telefono_contacto` VARCHAR(150))  BEGIN
    IF NOT EXISTS (SELECT * FROM `proveedor` WHERE `nombre_proveedor` = p_nombre_proveedor OR
    `numero_nit` = p_numero_nit OR `numero_nrc` =  p_numero_nrc) THEN
 	INSERT INTO `proveedor`(`nombre_proveedor`, `numero_telefono`,
@@ -3550,7 +3550,7 @@ CREATE DEFINER=`henrpxit_pointofsale20`@`localhost` PROCEDURE `sp_insert_proveed
    END IF;
 END$$
 
-CREATE DEFINER=`henrpxit_pointofsale20`@`localhost` PROCEDURE `sp_insert_salida` (IN `p_descripcion_salida` VARCHAR(150), IN `p_cantidad_salida` DECIMAL(8,2), IN `p_idproducto` INT(11))  BEGIN
+CREATE DEFINER=`root`@`localhost` PROCEDURE `sp_insert_salida` (IN `p_descripcion_salida` VARCHAR(150), IN `p_cantidad_salida` DECIMAL(8,2), IN `p_idproducto` INT(11))  BEGIN
 
 	DECLARE p_precio_unitario_salida decimal(8,2);
 	DECLARE p_costo_total_salida decimal(8,2);
@@ -3575,14 +3575,14 @@ CREATE DEFINER=`henrpxit_pointofsale20`@`localhost` PROCEDURE `sp_insert_salida`
 
 END$$
 
-CREATE DEFINER=`henrpxit_pointofsale20`@`localhost` PROCEDURE `sp_insert_tecnico` (IN `p_tecnico` VARCHAR(150), IN `p_telefono` VARCHAR(70))  BEGIN
+CREATE DEFINER=`root`@`localhost` PROCEDURE `sp_insert_tecnico` (IN `p_tecnico` VARCHAR(150), IN `p_telefono` VARCHAR(70))  BEGIN
  IF NOT EXISTS (SELECT * FROM tecnico WHERE tecnico = p_tecnico) THEN
 	INSERT INTO `tecnico`(`tecnico`, `telefono`)
 	VALUES (p_tecnico, p_telefono);
  END IF;
 END$$
 
-CREATE DEFINER=`henrpxit_pointofsale20`@`localhost` PROCEDURE `sp_insert_tiraje_comprobante` (IN `p_fecha_resolucion` DATETIME, IN `p_numero_resolucion` VARCHAR(100), IN `p_serie` VARCHAR(175), IN `p_desde` INT(11), IN `p_hasta` INT(11), IN `p_disponibles` INT(11), IN `p_idcomprobante` INT(11))  BEGIN
+CREATE DEFINER=`root`@`localhost` PROCEDURE `sp_insert_tiraje_comprobante` (IN `p_fecha_resolucion` DATETIME, IN `p_numero_resolucion` VARCHAR(100), IN `p_serie` VARCHAR(175), IN `p_desde` INT(11), IN `p_hasta` INT(11), IN `p_disponibles` INT(11), IN `p_idcomprobante` INT(11))  BEGIN
    IF NOT EXISTS (SELECT * FROM `tiraje_comprobante` WHERE idcomprobante =  p_idcomprobante) THEN
 	 INSERT INTO `tiraje_comprobante`(`fecha_resolucion`, `numero_resolucion`, `serie`,
 	`desde`, `hasta`, `disponibles`, `idcomprobante`)
@@ -3591,14 +3591,14 @@ CREATE DEFINER=`henrpxit_pointofsale20`@`localhost` PROCEDURE `sp_insert_tiraje_
    END IF;
 END$$
 
-CREATE DEFINER=`henrpxit_pointofsale20`@`localhost` PROCEDURE `sp_insert_usuario` (IN `p_usuario` VARCHAR(70), IN `p_contrasena` VARCHAR(12), IN `p_tipo_usuario` TINYINT(1), IN `p_idempleado` INT(11))  BEGIN
+CREATE DEFINER=`root`@`localhost` PROCEDURE `sp_insert_usuario` (IN `p_usuario` VARCHAR(70), IN `p_contrasena` VARCHAR(12), IN `p_tipo_usuario` TINYINT(1), IN `p_idempleado` INT(11))  BEGIN
   IF NOT EXISTS (SELECT * FROM `usuario` WHERE `idempleado` = p_idempleado) THEN
 	INSERT INTO `usuario`(`usuario`, `contrasena`, `tipo_usuario`,`idempleado`)
 	VALUES (p_usuario, p_contrasena, p_tipo_usuario, p_idempleado);
   END IF;
 END$$
 
-CREATE DEFINER=`henrpxit_pointofsale20`@`localhost` PROCEDURE `sp_insert_venta` (IN `p_tipo_pago` VARCHAR(75), IN `p_tipo_comprobante` TINYINT(1), IN `p_sumas` DECIMAL(8,2), IN `p_iva` DECIMAL(8,2), IN `p_exento` DECIMAL(8,2), IN `p_retenido` DECIMAL(8,2), IN `p_descuento` DECIMAL(8,2), IN `p_total` DECIMAL(8,2), IN `p_sonletras` VARCHAR(150), IN `p_pago_efectivo` DECIMAL(8,2), IN `p_pago_tarjeta` DECIMAL(8,2), IN `p_numero_tarjeta` VARCHAR(16), IN `p_tarjeta_habiente` VARCHAR(90), IN `p_cambio` DECIMAL(8,2), IN `p_estado` TINYINT(1), IN `p_idcliente` INT(11), IN `p_idusuario` INT(11))  BEGIN
+CREATE DEFINER=`root`@`localhost` PROCEDURE `sp_insert_venta` (IN `p_tipo_pago` VARCHAR(75), IN `p_tipo_comprobante` TINYINT(1), IN `p_sumas` DECIMAL(8,2), IN `p_iva` DECIMAL(8,2), IN `p_exento` DECIMAL(8,2), IN `p_retenido` DECIMAL(8,2), IN `p_descuento` DECIMAL(8,2), IN `p_total` DECIMAL(8,2), IN `p_sonletras` VARCHAR(150), IN `p_pago_efectivo` DECIMAL(8,2), IN `p_pago_tarjeta` DECIMAL(8,2), IN `p_numero_tarjeta` VARCHAR(16), IN `p_tarjeta_habiente` VARCHAR(90), IN `p_cambio` DECIMAL(8,2), IN `p_estado` TINYINT(1), IN `p_idcliente` INT(11), IN `p_idusuario` INT(11))  BEGIN
 
 	DECLARE p_numero_comprobante INT;
     DECLARE p_efectivo_caja DECIMAL(8,2);
@@ -3765,7 +3765,7 @@ CREATE DEFINER=`henrpxit_pointofsale20`@`localhost` PROCEDURE `sp_insert_venta` 
 		END IF;
 END$$
 
-CREATE DEFINER=`henrpxit_pointofsale20`@`localhost` PROCEDURE `sp_insert_venta_apartado` (IN `p_idapartado` INT(11), IN `p_tipo_pago` VARCHAR(75), IN `p_tipo_comprobante` TINYINT(1), IN `p_pago_efectivo` DECIMAL(8,2), IN `p_pago_tarjeta` DECIMAL(8,2), IN `p_numero_tarjeta` VARCHAR(16), IN `p_tarjeta_habiente` VARCHAR(90), IN `p_cambio` DECIMAL(8,2), IN `p_idcliente` INT(11), IN `p_idusuario` INT(11))  BEGIN
+CREATE DEFINER=`root`@`localhost` PROCEDURE `sp_insert_venta_apartado` (IN `p_idapartado` INT(11), IN `p_tipo_pago` VARCHAR(75), IN `p_tipo_comprobante` TINYINT(1), IN `p_pago_efectivo` DECIMAL(8,2), IN `p_pago_tarjeta` DECIMAL(8,2), IN `p_numero_tarjeta` VARCHAR(16), IN `p_tarjeta_habiente` VARCHAR(90), IN `p_cambio` DECIMAL(8,2), IN `p_idcliente` INT(11), IN `p_idusuario` INT(11))  BEGIN
 
 	DECLARE p_numero_comprobante INT;
     DECLARE p_abono_credito DECIMAL(8,2);
@@ -3856,7 +3856,7 @@ CREATE DEFINER=`henrpxit_pointofsale20`@`localhost` PROCEDURE `sp_insert_venta_a
 		END IF;
 END$$
 
-CREATE DEFINER=`henrpxit_pointofsale20`@`localhost` PROCEDURE `sp_kardex_inventario` (IN `p_mes` VARCHAR(7))  BEGIN
+CREATE DEFINER=`root`@`localhost` PROCEDURE `sp_kardex_inventario` (IN `p_mes` VARCHAR(7))  BEGIN
 
 	IF p_mes = '' THEN
 
@@ -3870,7 +3870,7 @@ CREATE DEFINER=`henrpxit_pointofsale20`@`localhost` PROCEDURE `sp_kardex_inventa
     END IF;
 END$$
 
-CREATE DEFINER=`henrpxit_pointofsale20`@`localhost` PROCEDURE `sp_login_usuario` (IN `p_usuario` VARCHAR(70), IN `p_contrasena` VARCHAR(12))  BEGIN
+CREATE DEFINER=`root`@`localhost` PROCEDURE `sp_login_usuario` (IN `p_usuario` VARCHAR(70), IN `p_contrasena` VARCHAR(12))  BEGIN
 	SELECT * FROM view_usuarios WHERE usuario = p_usuario AND contrasena = p_contrasena
     AND estado = 1;
 
@@ -3882,7 +3882,7 @@ CREATE DEFINER=`henrpxit_pointofsale20`@`localhost` PROCEDURE `sp_login_usuario`
 
 END$$
 
-CREATE DEFINER=`henrpxit_pointofsale20`@`localhost` PROCEDURE `sp_panel_dashboard` ()  BEGIN
+CREATE DEFINER=`root`@`localhost` PROCEDURE `sp_panel_dashboard` ()  BEGIN
 
 	DECLARE compras_mes DECIMAL(8,2);
 	DECLARE ventas_dia DECIMAL(8,2);
@@ -3962,11 +3962,11 @@ CREATE DEFINER=`henrpxit_pointofsale20`@`localhost` PROCEDURE `sp_panel_dashboar
 
 END$$
 
-CREATE DEFINER=`henrpxit_pointofsale20`@`localhost` PROCEDURE `sp_print_barcode_producto` (IN `p_id` INT)  BEGIN
+CREATE DEFINER=`root`@`localhost` PROCEDURE `sp_print_barcode_producto` (IN `p_id` INT)  BEGIN
 SELECT codigo_barra,codigo_interno,nombre_producto FROM producto WHERE idproducto = p_id;
 END$$
 
-CREATE DEFINER=`henrpxit_pointofsale20`@`localhost` PROCEDURE `sp_sacar_vencidos` ()  BEGIN
+CREATE DEFINER=`root`@`localhost` PROCEDURE `sp_sacar_vencidos` ()  BEGIN
 
 		UPDATE `perecedero` SET
 		`estado` = 0 WHERE `estado` = 1
@@ -3974,19 +3974,19 @@ CREATE DEFINER=`henrpxit_pointofsale20`@`localhost` PROCEDURE `sp_sacar_vencidos
 
 	END$$
 
-CREATE DEFINER=`henrpxit_pointofsale20`@`localhost` PROCEDURE `sp_search_producto` (IN `p_search` VARCHAR(175))  BEGIN
+CREATE DEFINER=`root`@`localhost` PROCEDURE `sp_search_producto` (IN `p_search` VARCHAR(175))  BEGIN
 SELECT idproducto,codigo_interno,codigo_barra,nombre_producto,siglas,nombre_marca,
 precio_compra,exento,perecedero FROM view_productos WHERE codigo_barra LIKE CONCAT('%',p_search,'%')
 OR nombre_producto LIKE CONCAT('%',p_search,'%') AND estado = 1 AND inventariable = 1 AND precio_compra > 0.00;
 END$$
 
-CREATE DEFINER=`henrpxit_pointofsale20`@`localhost` PROCEDURE `sp_search_producto_apartado` (IN `p_search` VARCHAR(175))  BEGIN
+CREATE DEFINER=`root`@`localhost` PROCEDURE `sp_search_producto_apartado` (IN `p_search` VARCHAR(175))  BEGIN
 SELECT * FROM view_productos_apartado WHERE codigo_barra LIKE CONCAT('%',p_search,'%')
 OR nombre_producto LIKE CONCAT('%',p_search,'%') OR codigo_interno LIKE CONCAT('%',p_search,'%')
 ORDER BY idproducto DESC;
 END$$
 
-CREATE DEFINER=`henrpxit_pointofsale20`@`localhost` PROCEDURE `sp_search_producto_cotizacion` (IN `p_search` VARCHAR(175))  BEGIN
+CREATE DEFINER=`root`@`localhost` PROCEDURE `sp_search_producto_cotizacion` (IN `p_search` VARCHAR(175))  BEGIN
 SELECT idproducto,codigo_interno,codigo_barra,nombre_producto,siglas,nombre_marca,
 precio_venta,precio_venta_mayoreo,stock,exento,perecedero
 FROM view_productos WHERE codigo_barra LIKE CONCAT('%',p_search,'%')
@@ -3994,31 +3994,31 @@ OR nombre_producto LIKE CONCAT('%',p_search,'%') AND estado = 1 AND inventariabl
 AND precio_venta > 0.00;
 END$$
 
-CREATE DEFINER=`henrpxit_pointofsale20`@`localhost` PROCEDURE `sp_search_producto_venta` (IN `p_search` VARCHAR(175))  BEGIN
+CREATE DEFINER=`root`@`localhost` PROCEDURE `sp_search_producto_venta` (IN `p_search` VARCHAR(175))  BEGIN
 SELECT * FROM view_productos_venta WHERE codigo_barra LIKE CONCAT('%',p_search,'%')
 OR nombre_producto LIKE CONCAT('%',p_search,'%') OR codigo_interno LIKE CONCAT('%',p_search,'%')
 ORDER BY idproducto DESC;
 END$$
 
-CREATE DEFINER=`henrpxit_pointofsale20`@`localhost` PROCEDURE `sp_update_abono` (IN `p_idabono` INT(11), IN `p_fecha_abono` DATETIME, IN `p_monto_abono` DECIMAL(8,2))  BEGIN
+CREATE DEFINER=`root`@`localhost` PROCEDURE `sp_update_abono` (IN `p_idabono` INT(11), IN `p_fecha_abono` DATETIME, IN `p_monto_abono` DECIMAL(8,2))  BEGIN
 UPDATE `abono`
 SET  `fecha_abono` = p_fecha_abono, `monto_abono` = p_monto_abono
 WHERE `idabono` = p_idabono;
 END$$
 
-CREATE DEFINER=`henrpxit_pointofsale20`@`localhost` PROCEDURE `sp_update_abono_proveedor` (IN `p_idabonoproveedor` INT(11), IN `p_fecha_abono` DATETIME, IN `p_monto_abono` DECIMAL(8,2))  BEGIN
+CREATE DEFINER=`root`@`localhost` PROCEDURE `sp_update_abono_proveedor` (IN `p_idabonoproveedor` INT(11), IN `p_fecha_abono` DATETIME, IN `p_monto_abono` DECIMAL(8,2))  BEGIN
 UPDATE `abonoproveedor`
 SET  `fecha_abono` = p_fecha_abono, `monto_abono` = p_monto_abono
 WHERE `idabonoproveedor` = p_idabonoproveedor;
 END$$
 
-CREATE DEFINER=`henrpxit_pointofsale20`@`localhost` PROCEDURE `sp_update_categoria` (IN `p_idcategoria` INT(11), IN `p_nombre_categoria` VARCHAR(120), IN `p_estado` TINYINT(1))  BEGIN
+CREATE DEFINER=`root`@`localhost` PROCEDURE `sp_update_categoria` (IN `p_idcategoria` INT(11), IN `p_nombre_categoria` VARCHAR(120), IN `p_estado` TINYINT(1))  BEGIN
 UPDATE `categoria`
 SET `nombre_categoria` = p_nombre_categoria, `estado` = p_estado
 WHERE `idcategoria` = p_idcategoria;
 END$$
 
-CREATE DEFINER=`henrpxit_pointofsale20`@`localhost` PROCEDURE `sp_update_cliente` (IN `p_idcliente` INT(11), IN `p_nombre_cliente` VARCHAR(150), IN `p_numero_nit` VARCHAR(70), IN `p_numero_nrc` VARCHAR(45), IN `p_direccion_cliente` VARCHAR(100), IN `p_numero_telefono` VARCHAR(70), IN `p_email` VARCHAR(80), IN `p_giro` VARCHAR(80), IN `p_limite_credito` DECIMAL(8,2), IN `p_estado` TINYINT(1))  BEGIN
+CREATE DEFINER=`root`@`localhost` PROCEDURE `sp_update_cliente` (IN `p_idcliente` INT(11), IN `p_nombre_cliente` VARCHAR(150), IN `p_numero_nit` VARCHAR(70), IN `p_numero_nrc` VARCHAR(45), IN `p_direccion_cliente` VARCHAR(100), IN `p_numero_telefono` VARCHAR(70), IN `p_email` VARCHAR(80), IN `p_giro` VARCHAR(80), IN `p_limite_credito` DECIMAL(8,2), IN `p_estado` TINYINT(1))  BEGIN
 UPDATE `cliente`
 SET  `nombre_cliente` = p_nombre_cliente, `numero_nit` = p_numero_nit, `numero_nrc` = p_numero_nrc,
 `direccion_cliente` = p_direccion_cliente, `numero_telefono` = p_numero_telefono, `email` = p_email,
@@ -4027,13 +4027,13 @@ SET  `nombre_cliente` = p_nombre_cliente, `numero_nit` = p_numero_nit, `numero_n
 WHERE `idcliente` = p_idcliente;
 END$$
 
-CREATE DEFINER=`henrpxit_pointofsale20`@`localhost` PROCEDURE `sp_update_comprobante` (IN `p_idcomprobante` INT(11), IN `p_nombre_comprobante` VARCHAR(75), IN `p_estado` TINYINT(1))  BEGIN
+CREATE DEFINER=`root`@`localhost` PROCEDURE `sp_update_comprobante` (IN `p_idcomprobante` INT(11), IN `p_nombre_comprobante` VARCHAR(75), IN `p_estado` TINYINT(1))  BEGIN
 UPDATE `comprobante`
 SET `nombre_comprobante` = p_nombre_comprobante, `estado` = p_estado
 WHERE `idcomprobante` = p_idcomprobante;
 END$$
 
-CREATE DEFINER=`henrpxit_pointofsale20`@`localhost` PROCEDURE `sp_update_credito` (IN `p_idcredito` INT(11), IN `p_nombre_credito` VARCHAR(120), IN `p_fecha_credito` DATETIME, IN `p_monto_credito` DECIMAL(8,2), IN `p_monto_abonado` DECIMAL(8,2), IN `p_monto_restante` DECIMAL(8,2), IN `p_estado` TINYINT(1))  BEGIN
+CREATE DEFINER=`root`@`localhost` PROCEDURE `sp_update_credito` (IN `p_idcredito` INT(11), IN `p_nombre_credito` VARCHAR(120), IN `p_fecha_credito` DATETIME, IN `p_monto_credito` DECIMAL(8,2), IN `p_monto_abonado` DECIMAL(8,2), IN `p_monto_restante` DECIMAL(8,2), IN `p_estado` TINYINT(1))  BEGIN
 UPDATE `credito`
 SET `nombre_credito` = p_nombre_credito, `fecha_credito` = p_fecha_credito,
 `monto_credito` = p_monto_credito, `monto_abonado` = p_monto_abonado, `monto_restante` = p_monto_restante,
@@ -4041,7 +4041,7 @@ SET `nombre_credito` = p_nombre_credito, `fecha_credito` = p_fecha_credito,
 WHERE `idcredito` = p_idcredito;
 END$$
 
-CREATE DEFINER=`henrpxit_pointofsale20`@`localhost` PROCEDURE `sp_update_credito_proveedor` (IN `p_idcreditoproveedor` INT(11), IN `p_nombre_credito` VARCHAR(120), IN `p_fecha_credito` DATETIME, IN `p_monto_credito` DECIMAL(8,2), IN `p_monto_abonado` DECIMAL(8,2), IN `p_monto_restante` DECIMAL(8,2), IN `p_estado` TINYINT(1))  BEGIN
+CREATE DEFINER=`root`@`localhost` PROCEDURE `sp_update_credito_proveedor` (IN `p_idcreditoproveedor` INT(11), IN `p_nombre_credito` VARCHAR(120), IN `p_fecha_credito` DATETIME, IN `p_monto_credito` DECIMAL(8,2), IN `p_monto_abonado` DECIMAL(8,2), IN `p_monto_restante` DECIMAL(8,2), IN `p_estado` TINYINT(1))  BEGIN
 UPDATE `creditoproveedor`
 SET `nombre_credito` = p_nombre_credito, `fecha_credito` = p_fecha_credito,
 `monto_credito` = p_monto_credito, `monto_abonado` = p_monto_abonado, `monto_restante` = p_monto_restante,
@@ -4049,27 +4049,27 @@ SET `nombre_credito` = p_nombre_credito, `fecha_credito` = p_fecha_credito,
 WHERE `idcreditoproveedor` = p_idcreditoproveedor;
 END$$
 
-CREATE DEFINER=`henrpxit_pointofsale20`@`localhost` PROCEDURE `sp_update_currency` (IN `p_idcurrency` INT(11), IN `p_CurrencyISO` VARCHAR(3), IN `p_Language` VARCHAR(3), IN `p_CurrencyName` VARCHAR(35), IN `p_Money` VARCHAR(30), IN `p_Symbol` VARCHAR(3))  BEGIN
+CREATE DEFINER=`root`@`localhost` PROCEDURE `sp_update_currency` (IN `p_idcurrency` INT(11), IN `p_CurrencyISO` VARCHAR(3), IN `p_Language` VARCHAR(3), IN `p_CurrencyName` VARCHAR(35), IN `p_Money` VARCHAR(30), IN `p_Symbol` VARCHAR(3))  BEGIN
 UPDATE `currency`
 SET `CurrencyISO` = p_CurrencyISO, `Language` = p_Language, `CurrencyName` = p_CurrencyName, `Money` = p_Money,
 `Symbol` = p_Symbol
 WHERE `idcurrency` = p_idcurrency;
 END$$
 
-CREATE DEFINER=`henrpxit_pointofsale20`@`localhost` PROCEDURE `sp_update_empleado` (IN `p_idempleado` INT(11), IN `p_nombre_empleado` VARCHAR(90), IN `p_apellido_empleado` VARCHAR(90), IN `p_telefono_empleado` VARCHAR(70), IN `p_email_empleado` VARCHAR(80), IN `p_estado` TINYINT(1))  BEGIN
+CREATE DEFINER=`root`@`localhost` PROCEDURE `sp_update_empleado` (IN `p_idempleado` INT(11), IN `p_nombre_empleado` VARCHAR(90), IN `p_apellido_empleado` VARCHAR(90), IN `p_telefono_empleado` VARCHAR(70), IN `p_email_empleado` VARCHAR(80), IN `p_estado` TINYINT(1))  BEGIN
 UPDATE `empleado`
 SET `nombre_empleado` = p_nombre_empleado, `apellido_empleado` = p_apellido_empleado, `telefono_empleado` = p_telefono_empleado,
 `email_empleado` = p_email_empleado, `estado` = p_estado
 WHERE `idempleado` = p_idempleado;
 END$$
 
-CREATE DEFINER=`henrpxit_pointofsale20`@`localhost` PROCEDURE `sp_update_marca` (IN `p_idmarca` INT(11), IN `p_nombre_marca` VARCHAR(120), IN `p_estado` TINYINT(1))  BEGIN
+CREATE DEFINER=`root`@`localhost` PROCEDURE `sp_update_marca` (IN `p_idmarca` INT(11), IN `p_nombre_marca` VARCHAR(120), IN `p_estado` TINYINT(1))  BEGIN
 UPDATE `marca`
 SET `nombre_marca` = p_nombre_marca, `estado` = p_estado
 WHERE `idmarca` = p_idmarca;
 END$$
 
-CREATE DEFINER=`henrpxit_pointofsale20`@`localhost` PROCEDURE `sp_update_monto_inicial` (IN `p_monto_apertura` DECIMAL(8,2))  BEGIN
+CREATE DEFINER=`root`@`localhost` PROCEDURE `sp_update_monto_inicial` (IN `p_monto_apertura` DECIMAL(8,2))  BEGIN
 	IF EXISTS (SELECT * FROM `caja` WHERE DATE_FORMAT(`fecha_apertura`,'%Y-%m-%d') = curdate()) THEN
 		UPDATE `caja` SET
         `monto_apertura` =  p_monto_apertura
@@ -4077,7 +4077,7 @@ CREATE DEFINER=`henrpxit_pointofsale20`@`localhost` PROCEDURE `sp_update_monto_i
 	END IF;
 END$$
 
-CREATE DEFINER=`henrpxit_pointofsale20`@`localhost` PROCEDURE `sp_update_ordentaller` (IN `p_idorden` INT(11), IN `p_numero_orden` VARCHAR(175), IN `p_fecha_ingreso` DATETIME, IN `p_idcliente` INT(11), IN `p_aparato` VARCHAR(125), IN `p_modelo` VARCHAR(125), IN `p_idmarca` INT(11), IN `p_serie` VARCHAR(125), IN `p_idtecnico` INT(11), IN `p_averia` VARCHAR(200), IN `p_observaciones` VARCHAR(200), IN `p_deposito_revision` DECIMAL(8,2), IN `p_deposito_reparacion` DECIMAL(8,2), IN `p_diagnostico` VARCHAR(200), IN `p_estado_aparato` VARCHAR(200), IN `p_repuestos` DECIMAL(8,2), IN `p_mano_obra` DECIMAL(8,2), IN `p_fecha_alta` DATETIME, IN `p_fecha_retiro` DATETIME, IN `p_ubicacion` VARCHAR(150), IN `p_parcial_pagar` DECIMAL(8,2))  BEGIN
+CREATE DEFINER=`root`@`localhost` PROCEDURE `sp_update_ordentaller` (IN `p_idorden` INT(11), IN `p_numero_orden` VARCHAR(175), IN `p_fecha_ingreso` DATETIME, IN `p_idcliente` INT(11), IN `p_aparato` VARCHAR(125), IN `p_modelo` VARCHAR(125), IN `p_idmarca` INT(11), IN `p_serie` VARCHAR(125), IN `p_idtecnico` INT(11), IN `p_averia` VARCHAR(200), IN `p_observaciones` VARCHAR(200), IN `p_deposito_revision` DECIMAL(8,2), IN `p_deposito_reparacion` DECIMAL(8,2), IN `p_diagnostico` VARCHAR(200), IN `p_estado_aparato` VARCHAR(200), IN `p_repuestos` DECIMAL(8,2), IN `p_mano_obra` DECIMAL(8,2), IN `p_fecha_alta` DATETIME, IN `p_fecha_retiro` DATETIME, IN `p_ubicacion` VARCHAR(150), IN `p_parcial_pagar` DECIMAL(8,2))  BEGIN
 UPDATE `ordentaller`
 SET `numero_orden` = p_numero_orden, `fecha_ingreso` = p_fecha_ingreso, `idcliente` = p_idcliente, `aparato` = p_aparato,
 `modelo` = p_modelo, `idmarca` = p_idmarca, `serie` = p_serie, `idtecnico` = p_idtecnico,
@@ -4087,7 +4087,7 @@ SET `numero_orden` = p_numero_orden, `fecha_ingreso` = p_fecha_ingreso, `idclien
 WHERE `idorden` = p_idorden;
 END$$
 
-CREATE DEFINER=`henrpxit_pointofsale20`@`localhost` PROCEDURE `sp_update_parametro` (IN `p_idparametro` INT(11), IN `p_nombre_empresa` VARCHAR(150), IN `p_propietario` VARCHAR(150), IN `p_numero_nit` VARCHAR(70), IN `p_numero_nrc` VARCHAR(70), IN `p_porcentaje_iva` DECIMAL(8,2), IN `p_porcentaje_retencion` DECIMAL(8,2), IN `p_monto_retencion` DECIMAL(8,2), IN `p_direccion_empresa` VARCHAR(200), IN `p_idcurrency` INT(11))  BEGIN
+CREATE DEFINER=`root`@`localhost` PROCEDURE `sp_update_parametro` (IN `p_idparametro` INT(11), IN `p_nombre_empresa` VARCHAR(150), IN `p_propietario` VARCHAR(150), IN `p_numero_nit` VARCHAR(70), IN `p_numero_nrc` VARCHAR(70), IN `p_porcentaje_iva` DECIMAL(8,2), IN `p_porcentaje_retencion` DECIMAL(8,2), IN `p_monto_retencion` DECIMAL(8,2), IN `p_direccion_empresa` VARCHAR(200), IN `p_idcurrency` INT(11))  BEGIN
 UPDATE `parametro`
 SET `nombre_empresa` = p_nombre_empresa, `propietario` = p_propietario, `numero_nit` = p_numero_nit, `numero_nrc` = p_numero_nrc,
 `porcentaje_iva` = p_porcentaje_iva, `porcentaje_retencion` = p_porcentaje_retencion,
@@ -4095,13 +4095,13 @@ SET `nombre_empresa` = p_nombre_empresa, `propietario` = p_propietario, `numero_
 WHERE `idparametro` = p_idparametro;
 END$$
 
-CREATE DEFINER=`henrpxit_pointofsale20`@`localhost` PROCEDURE `sp_update_perecedero` (IN `p_fecha_vencimiento` DATE, IN `p_cantidad_perecedero` DECIMAL(8,2), IN `p_idproducto` INT(11))  BEGIN
+CREATE DEFINER=`root`@`localhost` PROCEDURE `sp_update_perecedero` (IN `p_fecha_vencimiento` DATE, IN `p_cantidad_perecedero` DECIMAL(8,2), IN `p_idproducto` INT(11))  BEGIN
   UPDATE `perecedero` SET
   `cantidad_perecedero` = p_cantidad_perecedero
    WHERE `idproducto` =  p_idproducto AND `fecha_vencimiento` = p_fecha_vencimiento;
 END$$
 
-CREATE DEFINER=`henrpxit_pointofsale20`@`localhost` PROCEDURE `sp_update_presentacion` (IN `p_idpresentacion` INT(11), IN `p_nombre_presentacion` VARCHAR(120), IN `p_siglas` VARCHAR(45), IN `p_estado` TINYINT(1))  BEGIN
+CREATE DEFINER=`root`@`localhost` PROCEDURE `sp_update_presentacion` (IN `p_idpresentacion` INT(11), IN `p_nombre_presentacion` VARCHAR(120), IN `p_siglas` VARCHAR(45), IN `p_estado` TINYINT(1))  BEGIN
 UPDATE `presentacion`
 SET `nombre_presentacion` = p_nombre_presentacion,
 `siglas` = p_siglas,
@@ -4109,7 +4109,7 @@ SET `nombre_presentacion` = p_nombre_presentacion,
 WHERE `idpresentacion` = p_idpresentacion;
 END$$
 
-CREATE DEFINER=`henrpxit_pointofsale20`@`localhost` PROCEDURE `sp_update_producto` (IN `p_idproducto` INT(11), IN `p_codigo_barra` VARCHAR(200), IN `p_nombre_producto` VARCHAR(175), IN `p_precio_compra` DECIMAL(8,2), IN `p_precio_venta` DECIMAL(8,2), IN `p_precio_venta_mayoreo` DECIMAL(8,2), IN `p_precio_venta_3` DECIMAL(8,2), IN `p_stock_min` DECIMAL(8,2), IN `p_idcategoria` INT(11), IN `p_idmarca` INT(11), IN `p_idpresentacion` INT(11), IN `p_estado` TINYINT(1), IN `p_exento` TINYINT(1), IN `p_inventariable` TINYINT(1), IN `p_perecedero` TINYINT(1))  BEGIN
+CREATE DEFINER=`root`@`localhost` PROCEDURE `sp_update_producto` (IN `p_idproducto` INT(11), IN `p_codigo_barra` VARCHAR(200), IN `p_nombre_producto` VARCHAR(175), IN `p_precio_compra` DECIMAL(8,2), IN `p_precio_venta` DECIMAL(8,2), IN `p_precio_venta_mayoreo` DECIMAL(8,2), IN `p_precio_venta_3` DECIMAL(8,2), IN `p_stock_min` DECIMAL(8,2), IN `p_idcategoria` INT(11), IN `p_idmarca` INT(11), IN `p_idpresentacion` INT(11), IN `p_estado` TINYINT(1), IN `p_exento` TINYINT(1), IN `p_inventariable` TINYINT(1), IN `p_perecedero` TINYINT(1))  BEGIN
   IF (p_inventariable = 0) THEN
 		UPDATE `producto`
 		SET `codigo_barra` = p_codigo_barra, `nombre_producto` = p_nombre_producto,
@@ -4139,39 +4139,39 @@ p_idpresentacion, `estado` = p_estado,
   END IF;
 END$$
 
-CREATE DEFINER=`henrpxit_pointofsale20`@`localhost` PROCEDURE `sp_update_proveedor` (IN `p_idproveedor` INT(11), IN `p_nombre_proveedor` VARCHAR(175), IN `p_numero_telefono` VARCHAR(70), IN `p_numero_nit` VARCHAR(70), IN `p_numero_nrc` VARCHAR(70), IN `p_nombre_contacto` VARCHAR(150), IN `p_telefono_contacto` VARCHAR(150), IN `p_estado` TINYINT(1))  BEGIN
+CREATE DEFINER=`root`@`localhost` PROCEDURE `sp_update_proveedor` (IN `p_idproveedor` INT(11), IN `p_nombre_proveedor` VARCHAR(175), IN `p_numero_telefono` VARCHAR(70), IN `p_numero_nit` VARCHAR(70), IN `p_numero_nrc` VARCHAR(70), IN `p_nombre_contacto` VARCHAR(150), IN `p_telefono_contacto` VARCHAR(150), IN `p_estado` TINYINT(1))  BEGIN
 UPDATE `proveedor`
 SET `nombre_proveedor` = p_nombre_proveedor, `numero_telefono` = p_numero_telefono, `numero_nit` = p_numero_nit,
 `numero_nrc` = p_numero_nrc, `nombre_contacto` = p_nombre_contacto, `telefono_contacto` = p_telefono_contacto, `estado` = p_estado
 WHERE `idproveedor` = p_idproveedor;
 END$$
 
-CREATE DEFINER=`henrpxit_pointofsale20`@`localhost` PROCEDURE `sp_update_tecnico` (IN `p_idtecnico` INT(11), IN `p_tecnico` VARCHAR(150), IN `p_telefono` VARCHAR(70), IN `p_estado` TINYINT(1))  BEGIN
+CREATE DEFINER=`root`@`localhost` PROCEDURE `sp_update_tecnico` (IN `p_idtecnico` INT(11), IN `p_tecnico` VARCHAR(150), IN `p_telefono` VARCHAR(70), IN `p_estado` TINYINT(1))  BEGIN
 	UPDATE `tecnico`
 	SET `tecnico` = p_tecnico, `telefono` = p_telefono, `estado` = p_estado
 	WHERE `idtecnico` = p_idtecnico;
 END$$
 
-CREATE DEFINER=`henrpxit_pointofsale20`@`localhost` PROCEDURE `sp_update_tiraje_comprobante` (IN `p_idtiraje` INT(11), IN `p_fecha_resolucion` DATETIME, IN `p_numero_resolucion` VARCHAR(100), IN `p_serie` VARCHAR(175), IN `p_desde` INT(11), IN `p_hasta` INT(11), IN `p_disponibles` INT(11), IN `p_idcomprobante` INT(11))  BEGIN
+CREATE DEFINER=`root`@`localhost` PROCEDURE `sp_update_tiraje_comprobante` (IN `p_idtiraje` INT(11), IN `p_fecha_resolucion` DATETIME, IN `p_numero_resolucion` VARCHAR(100), IN `p_serie` VARCHAR(175), IN `p_desde` INT(11), IN `p_hasta` INT(11), IN `p_disponibles` INT(11), IN `p_idcomprobante` INT(11))  BEGIN
 UPDATE `tiraje_comprobante`
 SET `fecha_resolucion` = p_fecha_resolucion, `numero_resolucion` = p_numero_resolucion, `serie` = p_serie, `desde` = p_desde,
 `hasta` = p_hasta, `disponibles` = p_disponibles, `idcomprobante` = p_idcomprobante
 WHERE `idtiraje` = p_idtiraje;
 END$$
 
-CREATE DEFINER=`henrpxit_pointofsale20`@`localhost` PROCEDURE `sp_update_usuario` (IN `p_idusuario` INT(11), IN `p_usuario` VARCHAR(70), IN `p_contrasena` VARCHAR(12), IN `p_tipo_usuario` TINYINT(1), IN `p_estado` TINYINT(1), IN `p_idempleado` INT(11))  BEGIN
+CREATE DEFINER=`root`@`localhost` PROCEDURE `sp_update_usuario` (IN `p_idusuario` INT(11), IN `p_usuario` VARCHAR(70), IN `p_contrasena` VARCHAR(12), IN `p_tipo_usuario` TINYINT(1), IN `p_estado` TINYINT(1), IN `p_idempleado` INT(11))  BEGIN
 UPDATE `usuario`
 SET `usuario` = p_usuario, `contrasena` = p_contrasena, `tipo_usuario` = p_tipo_usuario, `estado` = p_estado,
 `idempleado` = p_idempleado
 WHERE `idusuario` = p_idusuario;
 END$$
 
-CREATE DEFINER=`henrpxit_pointofsale20`@`localhost` PROCEDURE `sp_validar_caja` ()  BEGIN
+CREATE DEFINER=`root`@`localhost` PROCEDURE `sp_validar_caja` ()  BEGIN
 		SELECT * FROM caja WHERE DATE(fecha_apertura) = CURDATE()
         AND estado = 1;
 	END$$
 
-CREATE DEFINER=`henrpxit_pointofsale20`@`localhost` PROCEDURE `sp_validar_inventario` ()  BEGIN
+CREATE DEFINER=`root`@`localhost` PROCEDURE `sp_validar_inventario` ()  BEGIN
 
 	  DECLARE producto_count INT;
       DECLARE count_inventario INT;
@@ -4200,7 +4200,7 @@ CREATE DEFINER=`henrpxit_pointofsale20`@`localhost` PROCEDURE `sp_validar_invent
 
 	END$$
 
-CREATE DEFINER=`henrpxit_pointofsale20`@`localhost` PROCEDURE `sp_ventas_anual` ()  BEGIN
+CREATE DEFINER=`root`@`localhost` PROCEDURE `sp_ventas_anual` ()  BEGIN
 	DECLARE count_venta INT;
     SET count_venta = (SELECT COUNT(*) FROM venta WHERE estado = 1);
 
@@ -4220,23 +4220,23 @@ CREATE DEFINER=`henrpxit_pointofsale20`@`localhost` PROCEDURE `sp_ventas_anual` 
 
 END$$
 
-CREATE DEFINER=`henrpxit_pointofsale20`@`localhost` PROCEDURE `sp_view_abonos` (IN `p_idcredito` INT(11))  BEGIN
+CREATE DEFINER=`root`@`localhost` PROCEDURE `sp_view_abonos` (IN `p_idcredito` INT(11))  BEGIN
 	SELECT * FROM view_abonos WHERE idcredito = p_idcredito;
 END$$
 
-CREATE DEFINER=`henrpxit_pointofsale20`@`localhost` PROCEDURE `sp_view_abonos_proveedor` (IN `p_idcreditoproveedor` INT(11))  BEGIN
+CREATE DEFINER=`root`@`localhost` PROCEDURE `sp_view_abonos_proveedor` (IN `p_idcreditoproveedor` INT(11))  BEGIN
 	SELECT * FROM view_abonos_proveedor WHERE idcreditoproveedor = p_idcreditoproveedor;
 END$$
 
-CREATE DEFINER=`henrpxit_pointofsale20`@`localhost` PROCEDURE `sp_view_all_abonos` ()  BEGIN
+CREATE DEFINER=`root`@`localhost` PROCEDURE `sp_view_all_abonos` ()  BEGIN
 	SELECT * FROM view_abonos;
 END$$
 
-CREATE DEFINER=`henrpxit_pointofsale20`@`localhost` PROCEDURE `sp_view_all_abonos_proveedor` ()  BEGIN
+CREATE DEFINER=`root`@`localhost` PROCEDURE `sp_view_all_abonos_proveedor` ()  BEGIN
 	SELECT * FROM view_abonos_proveedor;
 END$$
 
-CREATE DEFINER=`henrpxit_pointofsale20`@`localhost` PROCEDURE `sp_view_apartado` (IN `p_idapartado` INT(11))  BEGIN
+CREATE DEFINER=`root`@`localhost` PROCEDURE `sp_view_apartado` (IN `p_idapartado` INT(11))  BEGIN
 
 	SELECT numero_apartado,fecha_apartado,fecha_limite_retiro,cliente,
     sumas,iva,(sumas + iva) as subtotal,
@@ -4246,38 +4246,38 @@ CREATE DEFINER=`henrpxit_pointofsale20`@`localhost` PROCEDURE `sp_view_apartado`
 
 END$$
 
-CREATE DEFINER=`henrpxit_pointofsale20`@`localhost` PROCEDURE `sp_view_categoria` ()  BEGIN
+CREATE DEFINER=`root`@`localhost` PROCEDURE `sp_view_categoria` ()  BEGIN
 SELECT `idcategoria`, `nombre_categoria`, `estado`
 FROM `categoria`;
 END$$
 
-CREATE DEFINER=`henrpxit_pointofsale20`@`localhost` PROCEDURE `sp_view_categoria_activa` ()  BEGIN
+CREATE DEFINER=`root`@`localhost` PROCEDURE `sp_view_categoria_activa` ()  BEGIN
 SELECT `idcategoria`, `nombre_categoria`, `estado`
 FROM `categoria` WHERE `estado` = 1;
 END$$
 
-CREATE DEFINER=`henrpxit_pointofsale20`@`localhost` PROCEDURE `sp_view_cliente` ()  BEGIN
+CREATE DEFINER=`root`@`localhost` PROCEDURE `sp_view_cliente` ()  BEGIN
 SELECT `idcliente`, `codigo_cliente`, `nombre_cliente`, `numero_nit`,
 `numero_nrc`, `direccion_cliente`, `numero_telefono`, `email`,
 `giro`, `limite_credito`, `estado`
 FROM `cliente`;
 END$$
 
-CREATE DEFINER=`henrpxit_pointofsale20`@`localhost` PROCEDURE `sp_view_cliente_activo` ()  BEGIN
+CREATE DEFINER=`root`@`localhost` PROCEDURE `sp_view_cliente_activo` ()  BEGIN
 SELECT `idcliente`, `codigo_cliente`, `nombre_cliente`, `numero_nit`,
 `numero_nrc`, `direccion_cliente`, `numero_telefono`, `email`,
 `giro`, `limite_credito`, `estado`
 FROM `cliente` WHERE `estado` = 1;
 END$$
 
-CREATE DEFINER=`henrpxit_pointofsale20`@`localhost` PROCEDURE `sp_view_cliente_inactivo` ()  BEGIN
+CREATE DEFINER=`root`@`localhost` PROCEDURE `sp_view_cliente_inactivo` ()  BEGIN
 SELECT `idcliente`, `codigo_cliente`, `nombre_cliente`, `numero_nit`,
 `numero_nrc`, `direccion_cliente`, `numero_telefono`, `email`,
 `giro`, `limite_credito`, `estado`
 FROM `cliente` WHERE `estado` = 0;
 END$$
 
-CREATE DEFINER=`henrpxit_pointofsale20`@`localhost` PROCEDURE `sp_view_compra` (IN `p_idcompra` INT(11))  BEGIN
+CREATE DEFINER=`root`@`localhost` PROCEDURE `sp_view_compra` (IN `p_idcompra` INT(11))  BEGIN
 
 		SELECT fecha_compra,tipo_pago,nombre_proveedor,numero_nit,
 		numero_comprobante,tipo_comprobante,fecha_comprobante,
@@ -4288,16 +4288,16 @@ CREATE DEFINER=`henrpxit_pointofsale20`@`localhost` PROCEDURE `sp_view_compra` (
 
 	END$$
 
-CREATE DEFINER=`henrpxit_pointofsale20`@`localhost` PROCEDURE `sp_view_comprobante` ()  BEGIN
+CREATE DEFINER=`root`@`localhost` PROCEDURE `sp_view_comprobante` ()  BEGIN
 SELECT `idcomprobante`, `nombre_comprobante`, `estado`
 FROM `comprobante`;
 END$$
 
-CREATE DEFINER=`henrpxit_pointofsale20`@`localhost` PROCEDURE `sp_view_comprobante_activo` ()  BEGIN
+CREATE DEFINER=`root`@`localhost` PROCEDURE `sp_view_comprobante_activo` ()  BEGIN
 SELECT `idcomprobante`, `nombre_comprobante` FROM `comprobante` WHERE `estado` = 1;
 END$$
 
-CREATE DEFINER=`henrpxit_pointofsale20`@`localhost` PROCEDURE `sp_view_cotizacion` (IN `p_fecha` VARCHAR(32), IN `p_fecha2` VARCHAR(32))  BEGIN
+CREATE DEFINER=`root`@`localhost` PROCEDURE `sp_view_cotizacion` (IN `p_fecha` VARCHAR(32), IN `p_fecha2` VARCHAR(32))  BEGIN
 
 	  IF(`p_fecha` = '' AND `p_fecha2` ='') THEN
 
@@ -4312,7 +4312,7 @@ CREATE DEFINER=`henrpxit_pointofsale20`@`localhost` PROCEDURE `sp_view_cotizacio
 	  END IF;
 END$$
 
-CREATE DEFINER=`henrpxit_pointofsale20`@`localhost` PROCEDURE `sp_view_cotizacion_detalle` (`p_idcotizacion` INT)  BEGIN
+CREATE DEFINER=`root`@`localhost` PROCEDURE `sp_view_cotizacion_detalle` (`p_idcotizacion` INT)  BEGIN
 	IF  p_idcotizacion  = '' THEN
 
 		SET p_idcotizacion = (SELECT MAX(idcotizacion) FROM cotizacion);
@@ -4331,39 +4331,39 @@ CREATE DEFINER=`henrpxit_pointofsale20`@`localhost` PROCEDURE `sp_view_cotizacio
 
 END$$
 
-CREATE DEFINER=`henrpxit_pointofsale20`@`localhost` PROCEDURE `sp_view_creditos` (IN `p_criterio` TINYINT(1))  BEGIN
+CREATE DEFINER=`root`@`localhost` PROCEDURE `sp_view_creditos` (IN `p_criterio` TINYINT(1))  BEGIN
 	SELECT * FROM view_creditos_venta WHERE estado_credito = p_criterio;
 END$$
 
-CREATE DEFINER=`henrpxit_pointofsale20`@`localhost` PROCEDURE `sp_view_creditos_espc` (IN `p_idcredito` INT)  BEGIN
+CREATE DEFINER=`root`@`localhost` PROCEDURE `sp_view_creditos_espc` (IN `p_idcredito` INT)  BEGIN
 	SELECT * FROM view_creditos_venta WHERE idcredito = p_idcredito;
 END$$
 
-CREATE DEFINER=`henrpxit_pointofsale20`@`localhost` PROCEDURE `sp_view_creditos_espc_proveedor` (IN `p_idcreditoproveedor` INT)  BEGIN
+CREATE DEFINER=`root`@`localhost` PROCEDURE `sp_view_creditos_espc_proveedor` (IN `p_idcreditoproveedor` INT)  BEGIN
 	SELECT * FROM view_creditos_compra WHERE idcreditoproveedor = p_idcreditoproveedor;
 END$$
 
-CREATE DEFINER=`henrpxit_pointofsale20`@`localhost` PROCEDURE `sp_view_creditos_proveedor` (IN `p_criterio` TINYINT(1))  BEGIN
+CREATE DEFINER=`root`@`localhost` PROCEDURE `sp_view_creditos_proveedor` (IN `p_criterio` TINYINT(1))  BEGIN
 	SELECT * FROM view_creditos_compra WHERE estado_credito = p_criterio;
 END$$
 
-CREATE DEFINER=`henrpxit_pointofsale20`@`localhost` PROCEDURE `sp_view_currency` ()  BEGIN
+CREATE DEFINER=`root`@`localhost` PROCEDURE `sp_view_currency` ()  BEGIN
 SELECT `idcurrency`, `CurrencyISO`, `Language`, `CurrencyName`,
 `Money`, `Symbol`
 FROM `currency`;
 END$$
 
-CREATE DEFINER=`henrpxit_pointofsale20`@`localhost` PROCEDURE `sp_view_datos_caja` ()  BEGIN
+CREATE DEFINER=`root`@`localhost` PROCEDURE `sp_view_datos_caja` ()  BEGIN
    SELECT COUNT(*) as veces_abierta, fecha_apertura, fecha_cierre , estado, monto_apertura
    FROM caja WHERE DATE(fecha_apertura) = CURDATE();
 END$$
 
-CREATE DEFINER=`henrpxit_pointofsale20`@`localhost` PROCEDURE `sp_view_datos_caja_fecha` (IN `p_fecha` VARCHAR(32))  BEGIN
+CREATE DEFINER=`root`@`localhost` PROCEDURE `sp_view_datos_caja_fecha` (IN `p_fecha` VARCHAR(32))  BEGIN
    SELECT COUNT(*) as veces_abierta, fecha_apertura, fecha_cierre , estado, monto_apertura
    FROM caja WHERE DATE(fecha_apertura) = p_fecha;
 END$$
 
-CREATE DEFINER=`henrpxit_pointofsale20`@`localhost` PROCEDURE `sp_view_detalleapartado` (IN `p_idapartado` INT(11))  BEGIN
+CREATE DEFINER=`root`@`localhost` PROCEDURE `sp_view_detalleapartado` (IN `p_idapartado` INT(11))  BEGIN
 
 	SELECT idproducto,codigo_barra,codigo_interno,nombre_producto,
 	nombre_marca,siglas,cantidad,precio_unitario,exento,descuento,importe,sumas,
@@ -4372,7 +4372,7 @@ CREATE DEFINER=`henrpxit_pointofsale20`@`localhost` PROCEDURE `sp_view_detalleap
 
 END$$
 
-CREATE DEFINER=`henrpxit_pointofsale20`@`localhost` PROCEDURE `sp_view_detallecompra` (IN `p_idcompra` INT(11))  BEGIN
+CREATE DEFINER=`root`@`localhost` PROCEDURE `sp_view_detallecompra` (IN `p_idcompra` INT(11))  BEGIN
 
 		SELECT idproducto,codigo_barra,codigo_interno,fecha_vence,nombre_producto,
         nombre_marca,siglas,cantidad,precio_unitario,exento,importe,sumas,
@@ -4381,7 +4381,7 @@ CREATE DEFINER=`henrpxit_pointofsale20`@`localhost` PROCEDURE `sp_view_detalleco
 
 	END$$
 
-CREATE DEFINER=`henrpxit_pointofsale20`@`localhost` PROCEDURE `sp_view_detalleventa` (IN `p_idventa` INT(11))  BEGIN
+CREATE DEFINER=`root`@`localhost` PROCEDURE `sp_view_detalleventa` (IN `p_idventa` INT(11))  BEGIN
 
 	SELECT idproducto,codigo_barra,codigo_interno,nombre_producto,
 	nombre_marca,siglas,cantidad,precio_unitario,exento,descuento,importe,sumas,
@@ -4390,23 +4390,23 @@ CREATE DEFINER=`henrpxit_pointofsale20`@`localhost` PROCEDURE `sp_view_detalleve
 
 END$$
 
-CREATE DEFINER=`henrpxit_pointofsale20`@`localhost` PROCEDURE `sp_view_devoluciones_caja` ()  BEGIN
+CREATE DEFINER=`root`@`localhost` PROCEDURE `sp_view_devoluciones_caja` ()  BEGIN
    SELECT * FROM view_caja WHERE tipo_movimiento = 2 AND DATE(fecha_apertura) = CURDATE();
 END$$
 
-CREATE DEFINER=`henrpxit_pointofsale20`@`localhost` PROCEDURE `sp_view_empleado` ()  BEGIN
+CREATE DEFINER=`root`@`localhost` PROCEDURE `sp_view_empleado` ()  BEGIN
 SELECT `idempleado`, `codigo_empleado`, `nombre_empleado`, `apellido_empleado`,
 `telefono_empleado`, `email_empleado`, `estado`
 FROM `empleado`;
 END$$
 
-CREATE DEFINER=`henrpxit_pointofsale20`@`localhost` PROCEDURE `sp_view_empleado_activo` ()  BEGIN
+CREATE DEFINER=`root`@`localhost` PROCEDURE `sp_view_empleado_activo` ()  BEGIN
 SELECT `idempleado`, `codigo_empleado`, `nombre_empleado`, `apellido_empleado`,
 `telefono_empleado`, `email_empleado`, `estado`
 FROM `empleado` WHERE `estado` = 1;
 END$$
 
-CREATE DEFINER=`henrpxit_pointofsale20`@`localhost` PROCEDURE `sp_view_entradas` (IN `p_mes` VARCHAR(7))  BEGIN
+CREATE DEFINER=`root`@`localhost` PROCEDURE `sp_view_entradas` (IN `p_mes` VARCHAR(7))  BEGIN
     IF (p_mes!='') THEN
 
 		SELECT * FROM view_full_entradas WHERE DATE_FORMAT(fecha_entrada,'%Y-%m') = p_mes
@@ -4420,15 +4420,15 @@ CREATE DEFINER=`henrpxit_pointofsale20`@`localhost` PROCEDURE `sp_view_entradas`
     END IF;
 END$$
 
-CREATE DEFINER=`henrpxit_pointofsale20`@`localhost` PROCEDURE `sp_view_gastos_caja` ()  BEGIN
+CREATE DEFINER=`root`@`localhost` PROCEDURE `sp_view_gastos_caja` ()  BEGIN
    SELECT * FROM view_caja WHERE tipo_movimiento = 4 AND DATE(fecha_apertura) = CURDATE();
 END$$
 
-CREATE DEFINER=`henrpxit_pointofsale20`@`localhost` PROCEDURE `sp_view_impuesto` ()  BEGIN
+CREATE DEFINER=`root`@`localhost` PROCEDURE `sp_view_impuesto` ()  BEGIN
 SELECT `porcentaje_iva`,`porcentaje_retencion`,`monto_retencion`  FROM `parametro`;
 END$$
 
-CREATE DEFINER=`henrpxit_pointofsale20`@`localhost` PROCEDURE `sp_view_info_cotizacion` (IN `p_idcotizacion` INT(11))  BEGIN
+CREATE DEFINER=`root`@`localhost` PROCEDURE `sp_view_info_cotizacion` (IN `p_idcotizacion` INT(11))  BEGIN
 
 	IF  p_idcotizacion  = '' THEN
 
@@ -4454,28 +4454,28 @@ CREATE DEFINER=`henrpxit_pointofsale20`@`localhost` PROCEDURE `sp_view_info_coti
 
 END$$
 
-CREATE DEFINER=`henrpxit_pointofsale20`@`localhost` PROCEDURE `sp_view_ingresos_caja` ()  BEGIN
+CREATE DEFINER=`root`@`localhost` PROCEDURE `sp_view_ingresos_caja` ()  BEGIN
    SELECT * FROM view_caja WHERE tipo_movimiento = 1 AND DATE(fecha_apertura) = CURDATE();
 END$$
 
-CREATE DEFINER=`henrpxit_pointofsale20`@`localhost` PROCEDURE `sp_view_limite_credito` (IN `p_idcliente` INT(11))  BEGIN
+CREATE DEFINER=`root`@`localhost` PROCEDURE `sp_view_limite_credito` (IN `p_idcliente` INT(11))  BEGIN
 
   SELECT limite_credito FROM cliente
   WHERE idcliente = p_idcliente LIMIT 1;
 
 END$$
 
-CREATE DEFINER=`henrpxit_pointofsale20`@`localhost` PROCEDURE `sp_view_marca` ()  BEGIN
+CREATE DEFINER=`root`@`localhost` PROCEDURE `sp_view_marca` ()  BEGIN
 SELECT `idmarca`, `nombre_marca`, `estado`
 FROM `marca`;
 END$$
 
-CREATE DEFINER=`henrpxit_pointofsale20`@`localhost` PROCEDURE `sp_view_marca_activa` ()  BEGIN
+CREATE DEFINER=`root`@`localhost` PROCEDURE `sp_view_marca_activa` ()  BEGIN
 SELECT `idmarca`, `nombre_marca`, `estado`
 FROM `marca` WHERE `estado` = 1;
 END$$
 
-CREATE DEFINER=`henrpxit_pointofsale20`@`localhost` PROCEDURE `sp_view_money` ()  BEGIN
+CREATE DEFINER=`root`@`localhost` PROCEDURE `sp_view_money` ()  BEGIN
 DECLARE p_idcurrency INT;
 SET p_idcurrency = (SELECT MAX(idcurrency) FROM parametro);
 SELECT `CurrencyISO`,`Symbol`,`CurrencyName`
@@ -4483,15 +4483,15 @@ FROM `currency`
 WHERE `idcurrency` = p_idcurrency;
 END$$
 
-CREATE DEFINER=`henrpxit_pointofsale20`@`localhost` PROCEDURE `sp_view_monto_credito` (IN `p_idcredito` INT(11))  BEGIN
+CREATE DEFINER=`root`@`localhost` PROCEDURE `sp_view_monto_credito` (IN `p_idcredito` INT(11))  BEGIN
 	SELECT monto_restante FROM credito WHERE idcredito = p_idcredito;
 END$$
 
-CREATE DEFINER=`henrpxit_pointofsale20`@`localhost` PROCEDURE `sp_view_monto_credito_proveedor` (IN `p_idcreditoproveedor` INT(11))  BEGIN
+CREATE DEFINER=`root`@`localhost` PROCEDURE `sp_view_monto_credito_proveedor` (IN `p_idcreditoproveedor` INT(11))  BEGIN
 	SELECT monto_restante FROM creditoproveedor WHERE idcreditoproveedor = p_idcreditoproveedor;
 END$$
 
-CREATE DEFINER=`henrpxit_pointofsale20`@`localhost` PROCEDURE `sp_view_movimientos_caja` ()  BEGIN
+CREATE DEFINER=`root`@`localhost` PROCEDURE `sp_view_movimientos_caja` ()  BEGIN
 
    DECLARE p_ingresos decimal(8,2);
    DECLARE p_ingresos_totales decimal(8,2);
@@ -4564,7 +4564,7 @@ CREATE DEFINER=`henrpxit_pointofsale20`@`localhost` PROCEDURE `sp_view_movimient
 
 END$$
 
-CREATE DEFINER=`henrpxit_pointofsale20`@`localhost` PROCEDURE `sp_view_movimientos_caja_fecha` (IN `p_fecha` VARCHAR(32))  BEGIN
+CREATE DEFINER=`root`@`localhost` PROCEDURE `sp_view_movimientos_caja_fecha` (IN `p_fecha` VARCHAR(32))  BEGIN
 
    DECLARE p_ingresos decimal(8,2);
    DECLARE p_ingresos_totales decimal(8,2);
@@ -4638,7 +4638,7 @@ CREATE DEFINER=`henrpxit_pointofsale20`@`localhost` PROCEDURE `sp_view_movimient
 
 END$$
 
-CREATE DEFINER=`henrpxit_pointofsale20`@`localhost` PROCEDURE `sp_view_movimientos_detalle_fecha` (IN `p_fecha` VARCHAR(32))  BEGIN
+CREATE DEFINER=`root`@`localhost` PROCEDURE `sp_view_movimientos_detalle_fecha` (IN `p_fecha` VARCHAR(32))  BEGIN
 
 	SELECT *
 	FROM caja_movimiento
@@ -4646,7 +4646,7 @@ CREATE DEFINER=`henrpxit_pointofsale20`@`localhost` PROCEDURE `sp_view_movimient
 
 END$$
 
-CREATE DEFINER=`henrpxit_pointofsale20`@`localhost` PROCEDURE `sp_view_ordentaller` (IN `p_date` VARCHAR(10), IN `p_date2` VARCHAR(10))  BEGIN
+CREATE DEFINER=`root`@`localhost` PROCEDURE `sp_view_ordentaller` (IN `p_date` VARCHAR(10), IN `p_date2` VARCHAR(10))  BEGIN
 
  IF (p_date = '' AND p_date2 = '') THEN
 		SELECT * FROM view_taller ORDER BY fecha_ingreso DESC;
@@ -4657,14 +4657,14 @@ CREATE DEFINER=`henrpxit_pointofsale20`@`localhost` PROCEDURE `sp_view_ordentall
 
 END$$
 
-CREATE DEFINER=`henrpxit_pointofsale20`@`localhost` PROCEDURE `sp_view_parametro` ()  BEGIN
+CREATE DEFINER=`root`@`localhost` PROCEDURE `sp_view_parametro` ()  BEGIN
 SELECT `idparametro`, `nombre_empresa`, `propietario`, `numero_nit`,
 `numero_nrc`, `porcentaje_iva`, `porcentaje_retencion`, `monto_retencion`,
 `direccion_empresa`, `logo_empresa`, `idcurrency`
 FROM `parametro`;
 END$$
 
-CREATE DEFINER=`henrpxit_pointofsale20`@`localhost` PROCEDURE `sp_view_perecedero` (IN `p_desde` DATE, IN `p_hasta` DATE)  BEGIN
+CREATE DEFINER=`root`@`localhost` PROCEDURE `sp_view_perecedero` (IN `p_desde` DATE, IN `p_hasta` DATE)  BEGIN
 	IF p_desde IS NULL AND p_hasta IS NULL THEN
 		SELECT * FROM view_perecederos;
 	ELSE
@@ -4673,63 +4673,63 @@ CREATE DEFINER=`henrpxit_pointofsale20`@`localhost` PROCEDURE `sp_view_pereceder
 	END IF;
 END$$
 
-CREATE DEFINER=`henrpxit_pointofsale20`@`localhost` PROCEDURE `sp_view_presentacion` ()  BEGIN
+CREATE DEFINER=`root`@`localhost` PROCEDURE `sp_view_presentacion` ()  BEGIN
 SELECT `idpresentacion`, `nombre_presentacion`, `siglas` , `estado`
 FROM `presentacion`;
 END$$
 
-CREATE DEFINER=`henrpxit_pointofsale20`@`localhost` PROCEDURE `sp_view_presentacion_activa` ()  BEGIN
+CREATE DEFINER=`root`@`localhost` PROCEDURE `sp_view_presentacion_activa` ()  BEGIN
 SELECT `idpresentacion`, `nombre_presentacion`, `siglas` , `estado`
 FROM `presentacion` WHERE `estado` = 1;
 END$$
 
-CREATE DEFINER=`henrpxit_pointofsale20`@`localhost` PROCEDURE `sp_view_prestamos_caja` ()  BEGIN
+CREATE DEFINER=`root`@`localhost` PROCEDURE `sp_view_prestamos_caja` ()  BEGIN
    SELECT * FROM view_caja WHERE tipo_movimiento = 3 AND DATE(fecha_apertura) = CURDATE();
 END$$
 
-CREATE DEFINER=`henrpxit_pointofsale20`@`localhost` PROCEDURE `sp_view_producto` ()  BEGIN
+CREATE DEFINER=`root`@`localhost` PROCEDURE `sp_view_producto` ()  BEGIN
 SELECT * FROM view_productos;
 END$$
 
-CREATE DEFINER=`henrpxit_pointofsale20`@`localhost` PROCEDURE `sp_view_producto_activo` ()  BEGIN
+CREATE DEFINER=`root`@`localhost` PROCEDURE `sp_view_producto_activo` ()  BEGIN
 SELECT * FROM view_productos WHERE estado = 1;
 END$$
 
-CREATE DEFINER=`henrpxit_pointofsale20`@`localhost` PROCEDURE `sp_view_producto_agotado` ()  BEGIN
+CREATE DEFINER=`root`@`localhost` PROCEDURE `sp_view_producto_agotado` ()  BEGIN
 SELECT * FROM view_productos WHERE stock = 0;
 END$$
 
-CREATE DEFINER=`henrpxit_pointofsale20`@`localhost` PROCEDURE `sp_view_producto_inactivo` ()  BEGIN
+CREATE DEFINER=`root`@`localhost` PROCEDURE `sp_view_producto_inactivo` ()  BEGIN
 SELECT * FROM view_productos WHERE estado = 0;
 END$$
 
-CREATE DEFINER=`henrpxit_pointofsale20`@`localhost` PROCEDURE `sp_view_producto_no_perecedero` ()  BEGIN
+CREATE DEFINER=`root`@`localhost` PROCEDURE `sp_view_producto_no_perecedero` ()  BEGIN
 SELECT * FROM view_productos WHERE estado = 1 AND perecedero = 0 AND  stock > 0.00 AND inventariable = 1;
 END$$
 
-CREATE DEFINER=`henrpxit_pointofsale20`@`localhost` PROCEDURE `sp_view_producto_perecedero` ()  BEGIN
+CREATE DEFINER=`root`@`localhost` PROCEDURE `sp_view_producto_perecedero` ()  BEGIN
 SELECT * FROM view_productos WHERE estado = 1 AND perecedero = 1 AND  stock > 0.00 AND inventariable = 1;
 END$$
 
-CREATE DEFINER=`henrpxit_pointofsale20`@`localhost` PROCEDURE `sp_view_producto_vigente` ()  BEGIN
+CREATE DEFINER=`root`@`localhost` PROCEDURE `sp_view_producto_vigente` ()  BEGIN
 SELECT * FROM view_productos WHERE  stock > 0.00;
 END$$
 
-CREATE DEFINER=`henrpxit_pointofsale20`@`localhost` PROCEDURE `sp_view_proveedor` ()  BEGIN
+CREATE DEFINER=`root`@`localhost` PROCEDURE `sp_view_proveedor` ()  BEGIN
 SELECT `idproveedor`, `codigo_proveedor`, `nombre_proveedor`, `numero_telefono`,
 `numero_nit`, `numero_nrc`, `nombre_contacto`, `telefono_contacto`,
 `estado`
 FROM `proveedor`;
 END$$
 
-CREATE DEFINER=`henrpxit_pointofsale20`@`localhost` PROCEDURE `sp_view_proveedor_activo` ()  BEGIN
+CREATE DEFINER=`root`@`localhost` PROCEDURE `sp_view_proveedor_activo` ()  BEGIN
 SELECT `idproveedor`, `codigo_proveedor`, `nombre_proveedor`, `numero_telefono`,
 `numero_nit`, `numero_nrc`, `nombre_contacto`, `telefono_contacto`,
 `estado`
 FROM `proveedor` WHERE `estado`= 1;
 END$$
 
-CREATE DEFINER=`henrpxit_pointofsale20`@`localhost` PROCEDURE `sp_view_report_ordentaller` (IN `p_id` INT)  BEGIN
+CREATE DEFINER=`root`@`localhost` PROCEDURE `sp_view_report_ordentaller` (IN `p_id` INT)  BEGIN
 	DECLARE p_idmax int;
 	 IF (p_id  = '0') THEN
 		SET p_idmax = (SELECT MAX(idorden) FROM ordentaller);
@@ -4739,7 +4739,7 @@ CREATE DEFINER=`henrpxit_pointofsale20`@`localhost` PROCEDURE `sp_view_report_or
 	 END IF;
 END$$
 
-CREATE DEFINER=`henrpxit_pointofsale20`@`localhost` PROCEDURE `sp_view_salidas` (IN `p_mes` VARCHAR(7))  BEGIN
+CREATE DEFINER=`root`@`localhost` PROCEDURE `sp_view_salidas` (IN `p_mes` VARCHAR(7))  BEGIN
     IF (p_mes!='') THEN
 
 		SELECT * FROM view_full_salidas WHERE DATE_FORMAT(fecha_salida,'%Y-%m') = p_mes
@@ -4753,47 +4753,47 @@ CREATE DEFINER=`henrpxit_pointofsale20`@`localhost` PROCEDURE `sp_view_salidas` 
     END IF;
 END$$
 
-CREATE DEFINER=`henrpxit_pointofsale20`@`localhost` PROCEDURE `sp_view_stock_producto_perecedero` (IN `p_idproducto` INT(11))  BEGIN
+CREATE DEFINER=`root`@`localhost` PROCEDURE `sp_view_stock_producto_perecedero` (IN `p_idproducto` INT(11))  BEGIN
 SELECT stock FROM view_productos WHERE estado = 1 AND perecedero = 1
 AND  stock > 0.00 AND inventariable = 1 AND idproducto = p_idproducto ;
 END$$
 
-CREATE DEFINER=`henrpxit_pointofsale20`@`localhost` PROCEDURE `sp_view_tecnico` ()  BEGIN
+CREATE DEFINER=`root`@`localhost` PROCEDURE `sp_view_tecnico` ()  BEGIN
 	SELECT `idtecnico`, `tecnico`, `telefono`, `estado`
 	FROM `tecnico`;
 END$$
 
-CREATE DEFINER=`henrpxit_pointofsale20`@`localhost` PROCEDURE `sp_view_tecnico_activo` ()  BEGIN
+CREATE DEFINER=`root`@`localhost` PROCEDURE `sp_view_tecnico_activo` ()  BEGIN
 	SELECT `idtecnico`, `tecnico`, `telefono`, `estado`
 	FROM `tecnico` WHERE `estado` = 1;
 END$$
 
-CREATE DEFINER=`henrpxit_pointofsale20`@`localhost` PROCEDURE `sp_view_tiraje` ()  BEGIN
+CREATE DEFINER=`root`@`localhost` PROCEDURE `sp_view_tiraje` ()  BEGIN
 SELECT * FROM view_comprobantes;
 END$$
 
-CREATE DEFINER=`henrpxit_pointofsale20`@`localhost` PROCEDURE `sp_view_tiraje_activo` ()  BEGIN
+CREATE DEFINER=`root`@`localhost` PROCEDURE `sp_view_tiraje_activo` ()  BEGIN
 SELECT idcomprobante, nombre_comprobante FROM view_comprobantes WHERE estado = 1 AND
 disponibles > 0;
 END$$
 
-CREATE DEFINER=`henrpxit_pointofsale20`@`localhost` PROCEDURE `sp_view_total_abonos_fechas` (IN `p_date` VARCHAR(10), IN `p_date2` VARCHAR(10))  BEGIN
+CREATE DEFINER=`root`@`localhost` PROCEDURE `sp_view_total_abonos_fechas` (IN `p_date` VARCHAR(10), IN `p_date2` VARCHAR(10))  BEGIN
 		 SELECT codigo_credito, nombre_credito, monto_abono, DATE_FORMAT(fecha_abono,'%d/%m/%Y') as fecha_abono
          FROM view_abonos WHERE DATE_FORMAT(fecha_abono,'%Y-%m-%d') BETWEEN p_date AND p_date2
 		 ORDER BY monto_abono, DATE_FORMAT(fecha_abono,'%d/%m/%Y')  DESC;
 	END$$
 
-CREATE DEFINER=`henrpxit_pointofsale20`@`localhost` PROCEDURE `sp_view_total_abonos_proveedor_fechas` (IN `p_date` VARCHAR(10), IN `p_date2` VARCHAR(10))  BEGIN
+CREATE DEFINER=`root`@`localhost` PROCEDURE `sp_view_total_abonos_proveedor_fechas` (IN `p_date` VARCHAR(10), IN `p_date2` VARCHAR(10))  BEGIN
 		 SELECT codigo_credito, nombre_credito, monto_abono, DATE_FORMAT(fecha_abono,'%d/%m/%Y') as fecha_abono
          FROM view_abonos_proveedor WHERE DATE_FORMAT(fecha_abono,'%Y-%m-%d') BETWEEN p_date AND p_date2
 		 ORDER BY monto_abono, DATE_FORMAT(fecha_abono,'%d/%m/%Y')  DESC;
 	END$$
 
-CREATE DEFINER=`henrpxit_pointofsale20`@`localhost` PROCEDURE `sp_view_usuario` ()  BEGIN
+CREATE DEFINER=`root`@`localhost` PROCEDURE `sp_view_usuario` ()  BEGIN
 SELECT * FROM view_usuarios;
 END$$
 
-CREATE DEFINER=`henrpxit_pointofsale20`@`localhost` PROCEDURE `sp_view_venta` (IN `p_idventa` INT(11))  BEGIN
+CREATE DEFINER=`root`@`localhost` PROCEDURE `sp_view_venta` (IN `p_idventa` INT(11))  BEGIN
 
 	SELECT numero_venta,fecha_venta,tipo_pago,cliente,
     pago_efectivo,pago_tarjeta,numero_tarjeta,tarjeta_habiente,cambio,
@@ -6550,7 +6550,7 @@ CREATE TABLE `view_ventas` (
 --
 DROP TABLE IF EXISTS `view_abonos`;
 
-CREATE ALGORITHM=UNDEFINED DEFINER=`henrpxit_pointofsale20`@`localhost` SQL SECURITY DEFINER VIEW `view_abonos`  AS  select `view_creditos_venta`.`idcredito` AS `idcredito`,`view_creditos_venta`.`codigo_credito` AS `codigo_credito`,`view_creditos_venta`.`nombre_credito` AS `nombre_credito`,`abono`.`idabono` AS `idabono`,`abono`.`fecha_abono` AS `fecha_abono`,`abono`.`monto_abono` AS `monto_abono`,`abono`.`restante_credito` AS `restante_credito`,`abono`.`total_abonado` AS `total_abonado`,`abono`.`idusuario` AS `idusuario`,`view_usuarios`.`usuario` AS `usuario` from ((`abono` join `view_creditos_venta` on((`view_creditos_venta`.`idcredito` = `abono`.`idcredito`))) join `view_usuarios` on((`abono`.`idusuario` = `view_usuarios`.`idusuario`))) ;
+CREATE ALGORITHM=UNDEFINED DEFINER=`root`@`localhost` SQL SECURITY DEFINER VIEW `view_abonos`  AS  select `view_creditos_venta`.`idcredito` AS `idcredito`,`view_creditos_venta`.`codigo_credito` AS `codigo_credito`,`view_creditos_venta`.`nombre_credito` AS `nombre_credito`,`abono`.`idabono` AS `idabono`,`abono`.`fecha_abono` AS `fecha_abono`,`abono`.`monto_abono` AS `monto_abono`,`abono`.`restante_credito` AS `restante_credito`,`abono`.`total_abonado` AS `total_abonado`,`abono`.`idusuario` AS `idusuario`,`view_usuarios`.`usuario` AS `usuario` from ((`abono` join `view_creditos_venta` on((`view_creditos_venta`.`idcredito` = `abono`.`idcredito`))) join `view_usuarios` on((`abono`.`idusuario` = `view_usuarios`.`idusuario`))) ;
 
 -- --------------------------------------------------------
 
@@ -6559,7 +6559,7 @@ CREATE ALGORITHM=UNDEFINED DEFINER=`henrpxit_pointofsale20`@`localhost` SQL SECU
 --
 DROP TABLE IF EXISTS `view_abonos_proveedor`;
 
-CREATE ALGORITHM=UNDEFINED DEFINER=`henrpxit_pointofsale20`@`localhost` SQL SECURITY DEFINER VIEW `view_abonos_proveedor`  AS  select `view_creditos_compra`.`idcreditoproveedor` AS `idcreditoproveedor`,`view_creditos_compra`.`codigo_credito` AS `codigo_credito`,`view_creditos_compra`.`nombre_credito` AS `nombre_credito`,`abonoproveedor`.`idabonoproveedor` AS `idabonoproveedor`,`abonoproveedor`.`fecha_abono` AS `fecha_abono`,`abonoproveedor`.`monto_abono` AS `monto_abono`,`abonoproveedor`.`restante_credito` AS `restante_credito`,`abonoproveedor`.`total_abonado` AS `total_abonado`,`abonoproveedor`.`idusuario` AS `idusuario`,`view_usuarios`.`usuario` AS `usuario` from ((`abonoproveedor` join `view_creditos_compra` on((`view_creditos_compra`.`idcreditoproveedor` = `abonoproveedor`.`idcreditoproveedor`))) join `view_usuarios` on((`abonoproveedor`.`idusuario` = `view_usuarios`.`idusuario`))) ;
+CREATE ALGORITHM=UNDEFINED DEFINER=`root`@`localhost` SQL SECURITY DEFINER VIEW `view_abonos_proveedor`  AS  select `view_creditos_compra`.`idcreditoproveedor` AS `idcreditoproveedor`,`view_creditos_compra`.`codigo_credito` AS `codigo_credito`,`view_creditos_compra`.`nombre_credito` AS `nombre_credito`,`abonoproveedor`.`idabonoproveedor` AS `idabonoproveedor`,`abonoproveedor`.`fecha_abono` AS `fecha_abono`,`abonoproveedor`.`monto_abono` AS `monto_abono`,`abonoproveedor`.`restante_credito` AS `restante_credito`,`abonoproveedor`.`total_abonado` AS `total_abonado`,`abonoproveedor`.`idusuario` AS `idusuario`,`view_usuarios`.`usuario` AS `usuario` from ((`abonoproveedor` join `view_creditos_compra` on((`view_creditos_compra`.`idcreditoproveedor` = `abonoproveedor`.`idcreditoproveedor`))) join `view_usuarios` on((`abonoproveedor`.`idusuario` = `view_usuarios`.`idusuario`))) ;
 
 -- --------------------------------------------------------
 
@@ -6568,7 +6568,7 @@ CREATE ALGORITHM=UNDEFINED DEFINER=`henrpxit_pointofsale20`@`localhost` SQL SECU
 --
 DROP TABLE IF EXISTS `view_apartados`;
 
-CREATE ALGORITHM=UNDEFINED DEFINER=`henrpxit_pointofsale20`@`localhost` SQL SECURITY DEFINER VIEW `view_apartados`  AS  select `apartado`.`idapartado` AS `idapartado`,`apartado`.`numero_apartado` AS `numero_apartado`,`apartado`.`fecha_apartado` AS `fecha_apartado`,`apartado`.`fecha_limite_retiro` AS `fecha_limite_retiro`,`apartado`.`sumas` AS `sumas`,`apartado`.`iva` AS `iva`,`apartado`.`exento` AS `total_exento`,`apartado`.`retenido` AS `retenido`,`apartado`.`descuento` AS `total_descuento`,`apartado`.`total` AS `total`,`apartado`.`sonletras` AS `sonletras`,`apartado`.`estado` AS `estado_apartado`,`apartado`.`idcliente` AS `idcliente`,`cliente`.`nombre_cliente` AS `cliente`,`detalleapartado`.`idproducto` AS `idproducto`,`view_productos`.`codigo_barra` AS `codigo_barra`,`view_productos`.`codigo_interno` AS `codigo_interno`,`view_productos`.`nombre_producto` AS `nombre_producto`,`view_productos`.`nombre_marca` AS `nombre_marca`,`view_productos`.`siglas` AS `siglas`,`view_productos`.`exento` AS `producto_exento`,`view_productos`.`perecedero` AS `perecedero`,`detalleapartado`.`fecha_vence` AS `fecha_vence`,`detalleapartado`.`cantidad` AS `cantidad`,`detalleapartado`.`precio_unitario` AS `precio_unitario`,`view_productos`.`precio_compra` AS `precio_compra`,`detalleapartado`.`exento` AS `exento`,`detalleapartado`.`descuento` AS `descuento`,`detalleapartado`.`importe` AS `importe`,concat(`view_usuarios`.`nombre_empleado`,' ',`view_usuarios`.`apellido_empleado`) AS `empleado`,`apartado`.`abonado_apartado` AS `abonado_apartado`,`apartado`.`restante_pagar` AS `restante_pagar` from ((((`apartado` join `detalleapartado` on((`detalleapartado`.`idapartado` = `apartado`.`idapartado`))) join `view_productos` on((`detalleapartado`.`idproducto` = `view_productos`.`idproducto`))) join `view_usuarios` on((`view_usuarios`.`idusuario` = `apartado`.`idusuario`))) left join `cliente` on((`apartado`.`idcliente` = `cliente`.`idcliente`))) ;
+CREATE ALGORITHM=UNDEFINED DEFINER=`root`@`localhost` SQL SECURITY DEFINER VIEW `view_apartados`  AS  select `apartado`.`idapartado` AS `idapartado`,`apartado`.`numero_apartado` AS `numero_apartado`,`apartado`.`fecha_apartado` AS `fecha_apartado`,`apartado`.`fecha_limite_retiro` AS `fecha_limite_retiro`,`apartado`.`sumas` AS `sumas`,`apartado`.`iva` AS `iva`,`apartado`.`exento` AS `total_exento`,`apartado`.`retenido` AS `retenido`,`apartado`.`descuento` AS `total_descuento`,`apartado`.`total` AS `total`,`apartado`.`sonletras` AS `sonletras`,`apartado`.`estado` AS `estado_apartado`,`apartado`.`idcliente` AS `idcliente`,`cliente`.`nombre_cliente` AS `cliente`,`detalleapartado`.`idproducto` AS `idproducto`,`view_productos`.`codigo_barra` AS `codigo_barra`,`view_productos`.`codigo_interno` AS `codigo_interno`,`view_productos`.`nombre_producto` AS `nombre_producto`,`view_productos`.`nombre_marca` AS `nombre_marca`,`view_productos`.`siglas` AS `siglas`,`view_productos`.`exento` AS `producto_exento`,`view_productos`.`perecedero` AS `perecedero`,`detalleapartado`.`fecha_vence` AS `fecha_vence`,`detalleapartado`.`cantidad` AS `cantidad`,`detalleapartado`.`precio_unitario` AS `precio_unitario`,`view_productos`.`precio_compra` AS `precio_compra`,`detalleapartado`.`exento` AS `exento`,`detalleapartado`.`descuento` AS `descuento`,`detalleapartado`.`importe` AS `importe`,concat(`view_usuarios`.`nombre_empleado`,' ',`view_usuarios`.`apellido_empleado`) AS `empleado`,`apartado`.`abonado_apartado` AS `abonado_apartado`,`apartado`.`restante_pagar` AS `restante_pagar` from ((((`apartado` join `detalleapartado` on((`detalleapartado`.`idapartado` = `apartado`.`idapartado`))) join `view_productos` on((`detalleapartado`.`idproducto` = `view_productos`.`idproducto`))) join `view_usuarios` on((`view_usuarios`.`idusuario` = `apartado`.`idusuario`))) left join `cliente` on((`apartado`.`idcliente` = `cliente`.`idcliente`))) ;
 
 -- --------------------------------------------------------
 
@@ -6577,7 +6577,7 @@ CREATE ALGORITHM=UNDEFINED DEFINER=`henrpxit_pointofsale20`@`localhost` SQL SECU
 --
 DROP TABLE IF EXISTS `view_caja`;
 
-CREATE ALGORITHM=UNDEFINED DEFINER=`henrpxit_pointofsale20`@`localhost` SQL SECURITY DEFINER VIEW `view_caja`  AS  select `caja`.`idcaja` AS `idcaja`,`caja`.`fecha_apertura` AS `fecha_apertura`,`caja`.`monto_apertura` AS `monto_apertura`,`caja`.`monto_cierre` AS `monto_cierre`,`caja`.`fecha_cierre` AS `fecha_cierre`,`caja`.`estado` AS `estado`,`caja_movimiento`.`tipo_movimiento` AS `tipo_movimiento`,`caja_movimiento`.`monto_movimiento` AS `monto_movimiento`,`caja_movimiento`.`descripcion_movimiento` AS `descripcion_movimiento` from (`caja` join `caja_movimiento` on((`caja`.`idcaja` = `caja_movimiento`.`idcaja`))) ;
+CREATE ALGORITHM=UNDEFINED DEFINER=`root`@`localhost` SQL SECURITY DEFINER VIEW `view_caja`  AS  select `caja`.`idcaja` AS `idcaja`,`caja`.`fecha_apertura` AS `fecha_apertura`,`caja`.`monto_apertura` AS `monto_apertura`,`caja`.`monto_cierre` AS `monto_cierre`,`caja`.`fecha_cierre` AS `fecha_cierre`,`caja`.`estado` AS `estado`,`caja_movimiento`.`tipo_movimiento` AS `tipo_movimiento`,`caja_movimiento`.`monto_movimiento` AS `monto_movimiento`,`caja_movimiento`.`descripcion_movimiento` AS `descripcion_movimiento` from (`caja` join `caja_movimiento` on((`caja`.`idcaja` = `caja_movimiento`.`idcaja`))) ;
 
 -- --------------------------------------------------------
 
@@ -6586,7 +6586,7 @@ CREATE ALGORITHM=UNDEFINED DEFINER=`henrpxit_pointofsale20`@`localhost` SQL SECU
 --
 DROP TABLE IF EXISTS `view_compras`;
 
-CREATE ALGORITHM=UNDEFINED DEFINER=`henrpxit_pointofsale20`@`localhost` SQL SECURITY DEFINER VIEW `view_compras`  AS  select `compra`.`idcompra` AS `idcompra`,`compra`.`fecha_compra` AS `fecha_compra`,`compra`.`idproveedor` AS `idproveedor`,`proveedor`.`nombre_proveedor` AS `nombre_proveedor`,`proveedor`.`numero_nit` AS `numero_nit`,`compra`.`tipo_pago` AS `tipo_pago`,`compra`.`tipo_comprobante` AS `tipo_comprobante`,`compra`.`numero_comprobante` AS `numero_comprobante`,`compra`.`fecha_comprobante` AS `fecha_comprobante`,`detallecompra`.`idproducto` AS `idproducto`,`detallecompra`.`fecha_vence` AS `fecha_vence`,`producto`.`codigo_barra` AS `codigo_barra`,`producto`.`codigo_interno` AS `codigo_interno`,`producto`.`nombre_producto` AS `nombre_producto`,`marca`.`nombre_marca` AS `nombre_marca`,`presentacion`.`siglas` AS `siglas`,`detallecompra`.`cantidad` AS `cantidad`,`detallecompra`.`precio_unitario` AS `precio_unitario`,`detallecompra`.`exento` AS `exento`,`detallecompra`.`importe` AS `importe`,`compra`.`sumas` AS `sumas`,`compra`.`iva` AS `iva`,`compra`.`exento` AS `total_exento`,`compra`.`retenido` AS `retenido`,`compra`.`total` AS `total`,`compra`.`sonletras` AS `sonletras`,`compra`.`estado` AS `estado_compra` from (((((`compra` join `detallecompra` on((`compra`.`idcompra` = `detallecompra`.`idcompra`))) join `proveedor` on((`proveedor`.`idproveedor` = `compra`.`idproveedor`))) join `producto` on((`detallecompra`.`idproducto` = `producto`.`idproducto`))) join `presentacion` on((`producto`.`idpresentacion` = `presentacion`.`idpresentacion`))) left join `marca` on((`producto`.`idmarca` = `marca`.`idmarca`))) ;
+CREATE ALGORITHM=UNDEFINED DEFINER=`root`@`localhost` SQL SECURITY DEFINER VIEW `view_compras`  AS  select `compra`.`idcompra` AS `idcompra`,`compra`.`fecha_compra` AS `fecha_compra`,`compra`.`idproveedor` AS `idproveedor`,`proveedor`.`nombre_proveedor` AS `nombre_proveedor`,`proveedor`.`numero_nit` AS `numero_nit`,`compra`.`tipo_pago` AS `tipo_pago`,`compra`.`tipo_comprobante` AS `tipo_comprobante`,`compra`.`numero_comprobante` AS `numero_comprobante`,`compra`.`fecha_comprobante` AS `fecha_comprobante`,`detallecompra`.`idproducto` AS `idproducto`,`detallecompra`.`fecha_vence` AS `fecha_vence`,`producto`.`codigo_barra` AS `codigo_barra`,`producto`.`codigo_interno` AS `codigo_interno`,`producto`.`nombre_producto` AS `nombre_producto`,`marca`.`nombre_marca` AS `nombre_marca`,`presentacion`.`siglas` AS `siglas`,`detallecompra`.`cantidad` AS `cantidad`,`detallecompra`.`precio_unitario` AS `precio_unitario`,`detallecompra`.`exento` AS `exento`,`detallecompra`.`importe` AS `importe`,`compra`.`sumas` AS `sumas`,`compra`.`iva` AS `iva`,`compra`.`exento` AS `total_exento`,`compra`.`retenido` AS `retenido`,`compra`.`total` AS `total`,`compra`.`sonletras` AS `sonletras`,`compra`.`estado` AS `estado_compra` from (((((`compra` join `detallecompra` on((`compra`.`idcompra` = `detallecompra`.`idcompra`))) join `proveedor` on((`proveedor`.`idproveedor` = `compra`.`idproveedor`))) join `producto` on((`detallecompra`.`idproducto` = `producto`.`idproducto`))) join `presentacion` on((`producto`.`idpresentacion` = `presentacion`.`idpresentacion`))) left join `marca` on((`producto`.`idmarca` = `marca`.`idmarca`))) ;
 
 -- --------------------------------------------------------
 
@@ -6595,7 +6595,7 @@ CREATE ALGORITHM=UNDEFINED DEFINER=`henrpxit_pointofsale20`@`localhost` SQL SECU
 --
 DROP TABLE IF EXISTS `view_comprobantes`;
 
-CREATE ALGORITHM=UNDEFINED DEFINER=`henrpxit_pointofsale20`@`localhost` SQL SECURITY DEFINER VIEW `view_comprobantes`  AS  select `comprobante`.`idcomprobante` AS `idcomprobante`,`comprobante`.`nombre_comprobante` AS `nombre_comprobante`,`comprobante`.`estado` AS `estado`,`tiraje_comprobante`.`idtiraje` AS `idtiraje`,`tiraje_comprobante`.`fecha_resolucion` AS `fecha_resolucion`,`tiraje_comprobante`.`serie` AS `serie`,`tiraje_comprobante`.`numero_resolucion` AS `numero_resolucion`,`tiraje_comprobante`.`desde` AS `desde`,`tiraje_comprobante`.`hasta` AS `hasta`,`tiraje_comprobante`.`disponibles` AS `disponibles`,(`tiraje_comprobante`.`hasta` - `tiraje_comprobante`.`disponibles`) AS `usados` from (`comprobante` join `tiraje_comprobante` on((`comprobante`.`idcomprobante` = `tiraje_comprobante`.`idcomprobante`))) ;
+CREATE ALGORITHM=UNDEFINED DEFINER=`root`@`localhost` SQL SECURITY DEFINER VIEW `view_comprobantes`  AS  select `comprobante`.`idcomprobante` AS `idcomprobante`,`comprobante`.`nombre_comprobante` AS `nombre_comprobante`,`comprobante`.`estado` AS `estado`,`tiraje_comprobante`.`idtiraje` AS `idtiraje`,`tiraje_comprobante`.`fecha_resolucion` AS `fecha_resolucion`,`tiraje_comprobante`.`serie` AS `serie`,`tiraje_comprobante`.`numero_resolucion` AS `numero_resolucion`,`tiraje_comprobante`.`desde` AS `desde`,`tiraje_comprobante`.`hasta` AS `hasta`,`tiraje_comprobante`.`disponibles` AS `disponibles`,(`tiraje_comprobante`.`hasta` - `tiraje_comprobante`.`disponibles`) AS `usados` from (`comprobante` join `tiraje_comprobante` on((`comprobante`.`idcomprobante` = `tiraje_comprobante`.`idcomprobante`))) ;
 
 -- --------------------------------------------------------
 
@@ -6604,7 +6604,7 @@ CREATE ALGORITHM=UNDEFINED DEFINER=`henrpxit_pointofsale20`@`localhost` SQL SECU
 --
 DROP TABLE IF EXISTS `view_cotizaciones`;
 
-CREATE ALGORITHM=UNDEFINED DEFINER=`henrpxit_pointofsale20`@`localhost` SQL SECURITY DEFINER VIEW `view_cotizaciones`  AS  select `cotizacion`.`idcotizacion` AS `idcotizacion`,`cotizacion`.`numero_cotizacion` AS `numero_cotizacion`,`cotizacion`.`fecha_cotizacion` AS `fecha_cotizacion`,`cotizacion`.`a_nombre` AS `a_nombre`,`cliente`.`nombre_cliente` AS `nombre_cliente`,`cliente`.`numero_nit` AS `numero_nit`,`cliente`.`direccion_cliente` AS `direccion_cliente`,`cliente`.`numero_telefono` AS `numero_telefono`,`cliente`.`email` AS `email`,`cotizacion`.`tipo_pago` AS `tipo_pago`,`cotizacion`.`entrega` AS `entrega`,`detallecotizacion`.`idproducto` AS `idproducto`,`producto`.`codigo_barra` AS `codigo_barra`,`producto`.`codigo_interno` AS `codigo_interno`,`producto`.`nombre_producto` AS `nombre_producto`,`marca`.`nombre_marca` AS `nombre_marca`,`presentacion`.`siglas` AS `siglas`,`producto`.`stock` AS `stock`,`detallecotizacion`.`cantidad` AS `cantidad`,`detallecotizacion`.`disponible` AS `disponible`,`detallecotizacion`.`precio_unitario` AS `precio_unitario`,`detallecotizacion`.`exento` AS `exento`,`detallecotizacion`.`descuento` AS `descuento`,`detallecotizacion`.`importe` AS `importe`,`cotizacion`.`sumas` AS `sumas`,`cotizacion`.`iva` AS `iva`,`cotizacion`.`exento` AS `total_exento`,`cotizacion`.`retenido` AS `retenido`,`cotizacion`.`descuento` AS `total_descuento`,`cotizacion`.`total` AS `total`,`cotizacion`.`sonletras` AS `sonletras`,concat(`view_usuarios`.`nombre_empleado`,' ',`view_usuarios`.`apellido_empleado`) AS `empleado` from ((((((`cotizacion` join `detallecotizacion` on((`cotizacion`.`idcotizacion` = `detallecotizacion`.`idcotizacion`))) join `producto` on((`detallecotizacion`.`idproducto` = `producto`.`idproducto`))) join `presentacion` on((`producto`.`idpresentacion` = `presentacion`.`idpresentacion`))) left join `marca` on((`producto`.`idmarca` = `marca`.`idmarca`))) join `view_usuarios` on((`cotizacion`.`idusuario` = `view_usuarios`.`idusuario`))) join `cliente` on((`cotizacion`.`idcliente` = `cliente`.`idcliente`))) ;
+CREATE ALGORITHM=UNDEFINED DEFINER=`root`@`localhost` SQL SECURITY DEFINER VIEW `view_cotizaciones`  AS  select `cotizacion`.`idcotizacion` AS `idcotizacion`,`cotizacion`.`numero_cotizacion` AS `numero_cotizacion`,`cotizacion`.`fecha_cotizacion` AS `fecha_cotizacion`,`cotizacion`.`a_nombre` AS `a_nombre`,`cliente`.`nombre_cliente` AS `nombre_cliente`,`cliente`.`numero_nit` AS `numero_nit`,`cliente`.`direccion_cliente` AS `direccion_cliente`,`cliente`.`numero_telefono` AS `numero_telefono`,`cliente`.`email` AS `email`,`cotizacion`.`tipo_pago` AS `tipo_pago`,`cotizacion`.`entrega` AS `entrega`,`detallecotizacion`.`idproducto` AS `idproducto`,`producto`.`codigo_barra` AS `codigo_barra`,`producto`.`codigo_interno` AS `codigo_interno`,`producto`.`nombre_producto` AS `nombre_producto`,`marca`.`nombre_marca` AS `nombre_marca`,`presentacion`.`siglas` AS `siglas`,`producto`.`stock` AS `stock`,`detallecotizacion`.`cantidad` AS `cantidad`,`detallecotizacion`.`disponible` AS `disponible`,`detallecotizacion`.`precio_unitario` AS `precio_unitario`,`detallecotizacion`.`exento` AS `exento`,`detallecotizacion`.`descuento` AS `descuento`,`detallecotizacion`.`importe` AS `importe`,`cotizacion`.`sumas` AS `sumas`,`cotizacion`.`iva` AS `iva`,`cotizacion`.`exento` AS `total_exento`,`cotizacion`.`retenido` AS `retenido`,`cotizacion`.`descuento` AS `total_descuento`,`cotizacion`.`total` AS `total`,`cotizacion`.`sonletras` AS `sonletras`,concat(`view_usuarios`.`nombre_empleado`,' ',`view_usuarios`.`apellido_empleado`) AS `empleado` from ((((((`cotizacion` join `detallecotizacion` on((`cotizacion`.`idcotizacion` = `detallecotizacion`.`idcotizacion`))) join `producto` on((`detallecotizacion`.`idproducto` = `producto`.`idproducto`))) join `presentacion` on((`producto`.`idpresentacion` = `presentacion`.`idpresentacion`))) left join `marca` on((`producto`.`idmarca` = `marca`.`idmarca`))) join `view_usuarios` on((`cotizacion`.`idusuario` = `view_usuarios`.`idusuario`))) join `cliente` on((`cotizacion`.`idcliente` = `cliente`.`idcliente`))) ;
 
 -- --------------------------------------------------------
 
@@ -6613,7 +6613,7 @@ CREATE ALGORITHM=UNDEFINED DEFINER=`henrpxit_pointofsale20`@`localhost` SQL SECU
 --
 DROP TABLE IF EXISTS `view_creditos_compra`;
 
-CREATE ALGORITHM=UNDEFINED DEFINER=`henrpxit_pointofsale20`@`localhost` SQL SECURITY DEFINER VIEW `view_creditos_compra`  AS  select `creditoproveedor`.`idcreditoproveedor` AS `idcreditoproveedor`,`creditoproveedor`.`codigo_credito` AS `codigo_credito`,`creditoproveedor`.`idcompra` AS `idcompra`,`compra`.`numero_comprobante` AS `numero_compra`,`creditoproveedor`.`nombre_credito` AS `nombre_credito`,`creditoproveedor`.`fecha_credito` AS `fecha_credito`,`creditoproveedor`.`monto_credito` AS `monto_credito`,`creditoproveedor`.`monto_abonado` AS `monto_abonado`,`creditoproveedor`.`monto_restante` AS `monto_restante`,`creditoproveedor`.`estado` AS `estado_credito`,`proveedor`.`codigo_proveedor` AS `codigo_proveedor`,`proveedor`.`nombre_proveedor` AS `proveedor`,0.00 AS `limite_credito` from ((`creditoproveedor` join `compra` on((`creditoproveedor`.`idcompra` = `compra`.`idcompra`))) join `proveedor` on((`creditoproveedor`.`idproveedor` = `proveedor`.`idproveedor`))) ;
+CREATE ALGORITHM=UNDEFINED DEFINER=`root`@`localhost` SQL SECURITY DEFINER VIEW `view_creditos_compra`  AS  select `creditoproveedor`.`idcreditoproveedor` AS `idcreditoproveedor`,`creditoproveedor`.`codigo_credito` AS `codigo_credito`,`creditoproveedor`.`idcompra` AS `idcompra`,`compra`.`numero_comprobante` AS `numero_compra`,`creditoproveedor`.`nombre_credito` AS `nombre_credito`,`creditoproveedor`.`fecha_credito` AS `fecha_credito`,`creditoproveedor`.`monto_credito` AS `monto_credito`,`creditoproveedor`.`monto_abonado` AS `monto_abonado`,`creditoproveedor`.`monto_restante` AS `monto_restante`,`creditoproveedor`.`estado` AS `estado_credito`,`proveedor`.`codigo_proveedor` AS `codigo_proveedor`,`proveedor`.`nombre_proveedor` AS `proveedor`,0.00 AS `limite_credito` from ((`creditoproveedor` join `compra` on((`creditoproveedor`.`idcompra` = `compra`.`idcompra`))) join `proveedor` on((`creditoproveedor`.`idproveedor` = `proveedor`.`idproveedor`))) ;
 
 -- --------------------------------------------------------
 
@@ -6622,7 +6622,7 @@ CREATE ALGORITHM=UNDEFINED DEFINER=`henrpxit_pointofsale20`@`localhost` SQL SECU
 --
 DROP TABLE IF EXISTS `view_creditos_venta`;
 
-CREATE ALGORITHM=UNDEFINED DEFINER=`henrpxit_pointofsale20`@`localhost` SQL SECURITY DEFINER VIEW `view_creditos_venta`  AS  select `credito`.`idcredito` AS `idcredito`,`credito`.`codigo_credito` AS `codigo_credito`,`credito`.`idventa` AS `idventa`,`venta`.`numero_venta` AS `numero_venta`,`credito`.`nombre_credito` AS `nombre_credito`,`credito`.`fecha_credito` AS `fecha_credito`,`credito`.`monto_credito` AS `monto_credito`,`credito`.`monto_abonado` AS `monto_abonado`,`credito`.`monto_restante` AS `monto_restante`,`credito`.`estado` AS `estado_credito`,`cliente`.`codigo_cliente` AS `codigo_cliente`,`cliente`.`nombre_cliente` AS `cliente`,`cliente`.`limite_credito` AS `limite_credito` from ((`credito` join `venta` on((`credito`.`idventa` = `venta`.`idventa`))) join `cliente` on((`credito`.`idcliente` = `cliente`.`idcliente`))) ;
+CREATE ALGORITHM=UNDEFINED DEFINER=`root`@`localhost` SQL SECURITY DEFINER VIEW `view_creditos_venta`  AS  select `credito`.`idcredito` AS `idcredito`,`credito`.`codigo_credito` AS `codigo_credito`,`credito`.`idventa` AS `idventa`,`venta`.`numero_venta` AS `numero_venta`,`credito`.`nombre_credito` AS `nombre_credito`,`credito`.`fecha_credito` AS `fecha_credito`,`credito`.`monto_credito` AS `monto_credito`,`credito`.`monto_abonado` AS `monto_abonado`,`credito`.`monto_restante` AS `monto_restante`,`credito`.`estado` AS `estado_credito`,`cliente`.`codigo_cliente` AS `codigo_cliente`,`cliente`.`nombre_cliente` AS `cliente`,`cliente`.`limite_credito` AS `limite_credito` from ((`credito` join `venta` on((`credito`.`idventa` = `venta`.`idventa`))) join `cliente` on((`credito`.`idcliente` = `cliente`.`idcliente`))) ;
 
 -- --------------------------------------------------------
 
@@ -6631,7 +6631,7 @@ CREATE ALGORITHM=UNDEFINED DEFINER=`henrpxit_pointofsale20`@`localhost` SQL SECU
 --
 DROP TABLE IF EXISTS `view_full_entradas`;
 
-CREATE ALGORITHM=UNDEFINED DEFINER=`henrpxit_pointofsale20`@`localhost` SQL SECURITY DEFINER VIEW `view_full_entradas`  AS  select `entrada`.`idproducto` AS `idproducto`,`view_productos`.`codigo_interno` AS `codigo_interno`,`view_productos`.`codigo_barra` AS `codigo_barra`,`view_productos`.`nombre_producto` AS `nombre_producto`,`view_productos`.`nombre_marca` AS `nombre_marca`,`view_productos`.`siglas` AS `siglas`,`entrada`.`fecha_entrada` AS `fecha_entrada`,`entrada`.`descripcion_entrada` AS `descripcion_entrada`,`entrada`.`cantidad_entrada` AS `cantidad_entrada`,`entrada`.`precio_unitario_entrada` AS `precio_unitario_entrada`,`entrada`.`costo_total_entrada` AS `costo_total_entrada` from (`entrada` join `view_productos` on((`entrada`.`idproducto` = `view_productos`.`idproducto`))) ;
+CREATE ALGORITHM=UNDEFINED DEFINER=`root`@`localhost` SQL SECURITY DEFINER VIEW `view_full_entradas`  AS  select `entrada`.`idproducto` AS `idproducto`,`view_productos`.`codigo_interno` AS `codigo_interno`,`view_productos`.`codigo_barra` AS `codigo_barra`,`view_productos`.`nombre_producto` AS `nombre_producto`,`view_productos`.`nombre_marca` AS `nombre_marca`,`view_productos`.`siglas` AS `siglas`,`entrada`.`fecha_entrada` AS `fecha_entrada`,`entrada`.`descripcion_entrada` AS `descripcion_entrada`,`entrada`.`cantidad_entrada` AS `cantidad_entrada`,`entrada`.`precio_unitario_entrada` AS `precio_unitario_entrada`,`entrada`.`costo_total_entrada` AS `costo_total_entrada` from (`entrada` join `view_productos` on((`entrada`.`idproducto` = `view_productos`.`idproducto`))) ;
 
 -- --------------------------------------------------------
 
@@ -6640,7 +6640,7 @@ CREATE ALGORITHM=UNDEFINED DEFINER=`henrpxit_pointofsale20`@`localhost` SQL SECU
 --
 DROP TABLE IF EXISTS `view_full_salidas`;
 
-CREATE ALGORITHM=UNDEFINED DEFINER=`henrpxit_pointofsale20`@`localhost` SQL SECURITY DEFINER VIEW `view_full_salidas`  AS  select `salida`.`idproducto` AS `idproducto`,`view_productos`.`codigo_interno` AS `codigo_interno`,`view_productos`.`codigo_barra` AS `codigo_barra`,`view_productos`.`nombre_producto` AS `nombre_producto`,`view_productos`.`nombre_marca` AS `nombre_marca`,`view_productos`.`siglas` AS `siglas`,`salida`.`fecha_salida` AS `fecha_salida`,`salida`.`descripcion_salida` AS `descripcion_salida`,`salida`.`cantidad_salida` AS `cantidad_salida`,`salida`.`precio_unitario_salida` AS `precio_unitario_salida`,`salida`.`costo_total_salida` AS `costo_total_salida` from (`salida` join `view_productos` on((`salida`.`idproducto` = `view_productos`.`idproducto`))) ;
+CREATE ALGORITHM=UNDEFINED DEFINER=`root`@`localhost` SQL SECURITY DEFINER VIEW `view_full_salidas`  AS  select `salida`.`idproducto` AS `idproducto`,`view_productos`.`codigo_interno` AS `codigo_interno`,`view_productos`.`codigo_barra` AS `codigo_barra`,`view_productos`.`nombre_producto` AS `nombre_producto`,`view_productos`.`nombre_marca` AS `nombre_marca`,`view_productos`.`siglas` AS `siglas`,`salida`.`fecha_salida` AS `fecha_salida`,`salida`.`descripcion_salida` AS `descripcion_salida`,`salida`.`cantidad_salida` AS `cantidad_salida`,`salida`.`precio_unitario_salida` AS `precio_unitario_salida`,`salida`.`costo_total_salida` AS `costo_total_salida` from (`salida` join `view_productos` on((`salida`.`idproducto` = `view_productos`.`idproducto`))) ;
 
 -- --------------------------------------------------------
 
@@ -6649,7 +6649,7 @@ CREATE ALGORITHM=UNDEFINED DEFINER=`henrpxit_pointofsale20`@`localhost` SQL SECU
 --
 DROP TABLE IF EXISTS `view_historico_precios`;
 
-CREATE ALGORITHM=UNDEFINED DEFINER=`henrpxit_pointofsale20`@`localhost` SQL SECURITY DEFINER VIEW `view_historico_precios`  AS  select `proveedor_precio`.`idproducto` AS `idproducto`,`view_productos`.`codigo_interno` AS `codigo_interno`,`view_productos`.`codigo_barra` AS `codigo_barra`,`view_productos`.`nombre_producto` AS `nombre_producto`,`view_productos`.`nombre_marca` AS `nombre_marca`,`view_productos`.`siglas` AS `siglas`,`proveedor_precio`.`idproveedor` AS `idproveedor`,`proveedor`.`nombre_proveedor` AS `nombre_proveedor`,`proveedor_precio`.`fecha_precio` AS `fecha_precio`,`proveedor_precio`.`precio_compra` AS `precio_comprado` from ((`proveedor_precio` join `view_productos` on((`proveedor_precio`.`idproducto` = `view_productos`.`idproducto`))) join `proveedor` on((`proveedor_precio`.`idproveedor` = `proveedor`.`idproveedor`))) ;
+CREATE ALGORITHM=UNDEFINED DEFINER=`root`@`localhost` SQL SECURITY DEFINER VIEW `view_historico_precios`  AS  select `proveedor_precio`.`idproducto` AS `idproducto`,`view_productos`.`codigo_interno` AS `codigo_interno`,`view_productos`.`codigo_barra` AS `codigo_barra`,`view_productos`.`nombre_producto` AS `nombre_producto`,`view_productos`.`nombre_marca` AS `nombre_marca`,`view_productos`.`siglas` AS `siglas`,`proveedor_precio`.`idproveedor` AS `idproveedor`,`proveedor`.`nombre_proveedor` AS `nombre_proveedor`,`proveedor_precio`.`fecha_precio` AS `fecha_precio`,`proveedor_precio`.`precio_compra` AS `precio_comprado` from ((`proveedor_precio` join `view_productos` on((`proveedor_precio`.`idproducto` = `view_productos`.`idproducto`))) join `proveedor` on((`proveedor_precio`.`idproveedor` = `proveedor`.`idproveedor`))) ;
 
 -- --------------------------------------------------------
 
@@ -6658,7 +6658,7 @@ CREATE ALGORITHM=UNDEFINED DEFINER=`henrpxit_pointofsale20`@`localhost` SQL SECU
 --
 DROP TABLE IF EXISTS `view_kardex`;
 
-CREATE ALGORITHM=UNDEFINED DEFINER=`henrpxit_pointofsale20`@`localhost` SQL SECURITY DEFINER VIEW `view_kardex`  AS  select `inventario`.`idproducto` AS `idproducto`,concat(`view_productos`.`nombre_producto`,'  ',`view_productos`.`siglas`) AS `producto`,`view_productos`.`nombre_marca` AS `nombre_marca`,`inventario`.`saldo_inicial` AS `saldo_inicial`,if(isnull(`inventario`.`entradas`),0.00,`inventario`.`entradas`) AS `entradas`,if(isnull(`inventario`.`salidas`),0.00,`inventario`.`salidas`) AS `salidas`,`inventario`.`saldo_final` AS `saldo_final`,`inventario`.`mes_inventario` AS `mes_inventario` from (`inventario` join `view_productos` on((`inventario`.`idproducto` = `view_productos`.`idproducto`))) group by `inventario`.`idproducto`,`inventario`.`mes_inventario` ;
+CREATE ALGORITHM=UNDEFINED DEFINER=`root`@`localhost` SQL SECURITY DEFINER VIEW `view_kardex`  AS  select `inventario`.`idproducto` AS `idproducto`,concat(`view_productos`.`nombre_producto`,'  ',`view_productos`.`siglas`) AS `producto`,`view_productos`.`nombre_marca` AS `nombre_marca`,`inventario`.`saldo_inicial` AS `saldo_inicial`,if(isnull(`inventario`.`entradas`),0.00,`inventario`.`entradas`) AS `entradas`,if(isnull(`inventario`.`salidas`),0.00,`inventario`.`salidas`) AS `salidas`,`inventario`.`saldo_final` AS `saldo_final`,`inventario`.`mes_inventario` AS `mes_inventario` from (`inventario` join `view_productos` on((`inventario`.`idproducto` = `view_productos`.`idproducto`))) group by `inventario`.`idproducto`,`inventario`.`mes_inventario` ;
 
 -- --------------------------------------------------------
 
@@ -6667,7 +6667,7 @@ CREATE ALGORITHM=UNDEFINED DEFINER=`henrpxit_pointofsale20`@`localhost` SQL SECU
 --
 DROP TABLE IF EXISTS `view_perecederos`;
 
-CREATE ALGORITHM=UNDEFINED DEFINER=`henrpxit_pointofsale20`@`localhost` SQL SECURITY DEFINER VIEW `view_perecederos`  AS  select `perecedero`.`idproducto` AS `idproducto`,`producto`.`codigo_interno` AS `codigo_interno`,`producto`.`codigo_barra` AS `codigo_barra`,`producto`.`nombre_producto` AS `nombre_producto`,`marca`.`nombre_marca` AS `nombre_marca`,`presentacion`.`siglas` AS `siglas`,`perecedero`.`fecha_vencimiento` AS `fecha_vencimiento`,`perecedero`.`cantidad_perecedero` AS `cantidad_perecedero`,`perecedero`.`estado` AS `estado_perecedero`,if((curdate() < `perecedero`.`fecha_vencimiento`),'NO','SI') AS `vencido` from (((`perecedero` join `producto` on((`perecedero`.`idproducto` = `producto`.`idproducto`))) join `presentacion` on((`producto`.`idpresentacion` = `presentacion`.`idpresentacion`))) left join `marca` on((`producto`.`idmarca` = `marca`.`idmarca`))) ;
+CREATE ALGORITHM=UNDEFINED DEFINER=`root`@`localhost` SQL SECURITY DEFINER VIEW `view_perecederos`  AS  select `perecedero`.`idproducto` AS `idproducto`,`producto`.`codigo_interno` AS `codigo_interno`,`producto`.`codigo_barra` AS `codigo_barra`,`producto`.`nombre_producto` AS `nombre_producto`,`marca`.`nombre_marca` AS `nombre_marca`,`presentacion`.`siglas` AS `siglas`,`perecedero`.`fecha_vencimiento` AS `fecha_vencimiento`,`perecedero`.`cantidad_perecedero` AS `cantidad_perecedero`,`perecedero`.`estado` AS `estado_perecedero`,if((curdate() < `perecedero`.`fecha_vencimiento`),'NO','SI') AS `vencido` from (((`perecedero` join `producto` on((`perecedero`.`idproducto` = `producto`.`idproducto`))) join `presentacion` on((`producto`.`idpresentacion` = `presentacion`.`idpresentacion`))) left join `marca` on((`producto`.`idmarca` = `marca`.`idmarca`))) ;
 
 -- --------------------------------------------------------
 
@@ -6676,7 +6676,7 @@ CREATE ALGORITHM=UNDEFINED DEFINER=`henrpxit_pointofsale20`@`localhost` SQL SECU
 --
 DROP TABLE IF EXISTS `view_productos`;
 
-CREATE ALGORITHM=UNDEFINED DEFINER=`henrpxit_pointofsale20`@`localhost` SQL SECURITY DEFINER VIEW `view_productos`  AS  select `producto`.`idproducto` AS `idproducto`,`producto`.`codigo_interno` AS `codigo_interno`,`producto`.`codigo_barra` AS `codigo_barra`,`producto`.`nombre_producto` AS `nombre_producto`,`producto`.`precio_compra` AS `precio_compra`,`producto`.`precio_venta` AS `precio_venta`,`producto`.`precio_venta_mayoreo` AS `precio_venta_mayoreo`,`producto`.`precio_venta_3` AS `precio_venta_3`,`producto`.`stock` AS `stock`,`producto`.`stock_min` AS `stock_min`,`producto`.`idcategoria` AS `idcategoria`,`categoria`.`nombre_categoria` AS `nombre_categoria`,`producto`.`idmarca` AS `idmarca`,`marca`.`nombre_marca` AS `nombre_marca`,`producto`.`idpresentacion` AS `idpresentacion`,`presentacion`.`nombre_presentacion` AS `nombre_presentacion`,`presentacion`.`siglas` AS `siglas`,`producto`.`estado` AS `estado`,`producto`.`exento` AS `exento`,`producto`.`inventariable` AS `inventariable`,`producto`.`perecedero` AS `perecedero` from (((`producto` join `categoria` on((`producto`.`idcategoria` = `categoria`.`idcategoria`))) join `presentacion` on((`producto`.`idpresentacion` = `presentacion`.`idpresentacion`))) left join `marca` on((`producto`.`idmarca` = `marca`.`idmarca`))) group by `producto`.`idproducto` ;
+CREATE ALGORITHM=UNDEFINED DEFINER=`root`@`localhost` SQL SECURITY DEFINER VIEW `view_productos`  AS  select `producto`.`idproducto` AS `idproducto`,`producto`.`codigo_interno` AS `codigo_interno`,`producto`.`codigo_barra` AS `codigo_barra`,`producto`.`nombre_producto` AS `nombre_producto`,`producto`.`precio_compra` AS `precio_compra`,`producto`.`precio_venta` AS `precio_venta`,`producto`.`precio_venta_mayoreo` AS `precio_venta_mayoreo`,`producto`.`precio_venta_3` AS `precio_venta_3`,`producto`.`stock` AS `stock`,`producto`.`stock_min` AS `stock_min`,`producto`.`idcategoria` AS `idcategoria`,`categoria`.`nombre_categoria` AS `nombre_categoria`,`producto`.`idmarca` AS `idmarca`,`marca`.`nombre_marca` AS `nombre_marca`,`producto`.`idpresentacion` AS `idpresentacion`,`presentacion`.`nombre_presentacion` AS `nombre_presentacion`,`presentacion`.`siglas` AS `siglas`,`producto`.`estado` AS `estado`,`producto`.`exento` AS `exento`,`producto`.`inventariable` AS `inventariable`,`producto`.`perecedero` AS `perecedero` from (((`producto` join `categoria` on((`producto`.`idcategoria` = `categoria`.`idcategoria`))) join `presentacion` on((`producto`.`idpresentacion` = `presentacion`.`idpresentacion`))) left join `marca` on((`producto`.`idmarca` = `marca`.`idmarca`))) group by `producto`.`idproducto` ;
 
 -- --------------------------------------------------------
 
@@ -6685,7 +6685,7 @@ CREATE ALGORITHM=UNDEFINED DEFINER=`henrpxit_pointofsale20`@`localhost` SQL SECU
 --
 DROP TABLE IF EXISTS `view_productos_apartado`;
 
-CREATE ALGORITHM=UNDEFINED DEFINER=`henrpxit_pointofsale20`@`localhost` SQL SECURITY DEFINER VIEW `view_productos_apartado`  AS  select `view_productos`.`idproducto` AS `idproducto`,`view_productos`.`codigo_interno` AS `codigo_interno`,`view_productos`.`codigo_barra` AS `codigo_barra`,`view_productos`.`nombre_producto` AS `nombre_producto`,`view_productos`.`siglas` AS `siglas`,`view_productos`.`nombre_marca` AS `nombre_marca`,`view_productos`.`precio_venta` AS `precio_venta`,`view_productos`.`precio_venta_mayoreo` AS `precio_venta_mayoreo`,`view_productos`.`stock` AS `stock`,`view_productos`.`exento` AS `exento`,`view_productos`.`perecedero` AS `perecedero` from `view_productos` where ((`view_productos`.`stock` > 0.00) and (`view_productos`.`precio_venta` > 0.00) and (`view_productos`.`estado` = 1) and (`view_productos`.`perecedero` = 0) and (`view_productos`.`inventariable` = 1)) group by `view_productos`.`idproducto` ;
+CREATE ALGORITHM=UNDEFINED DEFINER=`root`@`localhost` SQL SECURITY DEFINER VIEW `view_productos_apartado`  AS  select `view_productos`.`idproducto` AS `idproducto`,`view_productos`.`codigo_interno` AS `codigo_interno`,`view_productos`.`codigo_barra` AS `codigo_barra`,`view_productos`.`nombre_producto` AS `nombre_producto`,`view_productos`.`siglas` AS `siglas`,`view_productos`.`nombre_marca` AS `nombre_marca`,`view_productos`.`precio_venta` AS `precio_venta`,`view_productos`.`precio_venta_mayoreo` AS `precio_venta_mayoreo`,`view_productos`.`stock` AS `stock`,`view_productos`.`exento` AS `exento`,`view_productos`.`perecedero` AS `perecedero` from `view_productos` where ((`view_productos`.`stock` > 0.00) and (`view_productos`.`precio_venta` > 0.00) and (`view_productos`.`estado` = 1) and (`view_productos`.`perecedero` = 0) and (`view_productos`.`inventariable` = 1)) group by `view_productos`.`idproducto` ;
 
 -- --------------------------------------------------------
 
@@ -6694,7 +6694,7 @@ CREATE ALGORITHM=UNDEFINED DEFINER=`henrpxit_pointofsale20`@`localhost` SQL SECU
 --
 DROP TABLE IF EXISTS `view_productos_venta`;
 
-CREATE ALGORITHM=UNDEFINED DEFINER=`henrpxit_pointofsale20`@`localhost` SQL SECURITY DEFINER VIEW `view_productos_venta`  AS  select `view_productos`.`idproducto` AS `idproducto`,`view_productos`.`codigo_interno` AS `codigo_interno`,`view_productos`.`codigo_barra` AS `codigo_barra`,`view_productos`.`nombre_producto` AS `nombre_producto`,`view_productos`.`siglas` AS `siglas`,`view_productos`.`nombre_marca` AS `nombre_marca`,`view_productos`.`precio_venta` AS `precio_venta`,`view_productos`.`precio_venta_mayoreo` AS `precio_venta_mayoreo`,`view_productos`.`precio_venta_3` AS `precio_venta_3`,`view_productos`.`stock` AS `stock`,`view_productos`.`exento` AS `exento`,`view_productos`.`perecedero` AS `perecedero`,`view_productos`.`inventariable` AS `inventariable` from `view_productos` where (((`view_productos`.`stock` > 0.00) and (`view_productos`.`precio_venta` > 0.00) and (`view_productos`.`estado` = 1) and (`view_productos`.`inventariable` = 1)) or (`view_productos`.`inventariable` = 0)) group by `view_productos`.`idproducto` ;
+CREATE ALGORITHM=UNDEFINED DEFINER=`root`@`localhost` SQL SECURITY DEFINER VIEW `view_productos_venta`  AS  select `view_productos`.`idproducto` AS `idproducto`,`view_productos`.`codigo_interno` AS `codigo_interno`,`view_productos`.`codigo_barra` AS `codigo_barra`,`view_productos`.`nombre_producto` AS `nombre_producto`,`view_productos`.`siglas` AS `siglas`,`view_productos`.`nombre_marca` AS `nombre_marca`,`view_productos`.`precio_venta` AS `precio_venta`,`view_productos`.`precio_venta_mayoreo` AS `precio_venta_mayoreo`,`view_productos`.`precio_venta_3` AS `precio_venta_3`,`view_productos`.`stock` AS `stock`,`view_productos`.`exento` AS `exento`,`view_productos`.`perecedero` AS `perecedero`,`view_productos`.`inventariable` AS `inventariable` from `view_productos` where (((`view_productos`.`stock` > 0.00) and (`view_productos`.`precio_venta` > 0.00) and (`view_productos`.`estado` = 1) and (`view_productos`.`inventariable` = 1)) or (`view_productos`.`inventariable` = 0)) group by `view_productos`.`idproducto` ;
 
 -- --------------------------------------------------------
 
@@ -6703,7 +6703,7 @@ CREATE ALGORITHM=UNDEFINED DEFINER=`henrpxit_pointofsale20`@`localhost` SQL SECU
 --
 DROP TABLE IF EXISTS `view_taller`;
 
-CREATE ALGORITHM=UNDEFINED DEFINER=`henrpxit_pointofsale20`@`localhost` SQL SECURITY DEFINER VIEW `view_taller`  AS  select `ordentaller`.`idorden` AS `idorden`,`ordentaller`.`numero_orden` AS `numero_orden`,`ordentaller`.`fecha_ingreso` AS `fecha_ingreso`,`ordentaller`.`aparato` AS `aparato`,`ordentaller`.`modelo` AS `modelo`,`ordentaller`.`serie` AS `serie`,`ordentaller`.`averia` AS `averia`,`ordentaller`.`observaciones` AS `observaciones`,`ordentaller`.`deposito_revision` AS `deposito_revision`,`ordentaller`.`deposito_reparacion` AS `deposito_reparacion`,`ordentaller`.`diagnostico` AS `diagnostico`,`ordentaller`.`estado_aparato` AS `estado_aparato`,`ordentaller`.`repuestos` AS `repuestos`,`ordentaller`.`mano_obra` AS `mano_obra`,`ordentaller`.`fecha_alta` AS `fecha_alta`,`ordentaller`.`fecha_retiro` AS `fecha_retiro`,`ordentaller`.`ubicacion` AS `ubicacion`,`ordentaller`.`parcial_pagar` AS `parcial_pagar`,`ordentaller`.`idcliente` AS `idcliente`,`cliente`.`nombre_cliente` AS `nombre_cliente`,`cliente`.`numero_nit` AS `numero_nit`,`cliente`.`numero_telefono` AS `numero_telefono`,`ordentaller`.`idtecnico` AS `idtecnico`,`tecnico`.`tecnico` AS `tecnico`,`ordentaller`.`idmarca` AS `idmarca`,`marca`.`nombre_marca` AS `nombre_marca` from (((`ordentaller` join `cliente` on((`ordentaller`.`idcliente` = `cliente`.`idcliente`))) join `marca` on((`ordentaller`.`idmarca` = `marca`.`idmarca`))) join `tecnico` on((`ordentaller`.`idtecnico` = `tecnico`.`idtecnico`))) ;
+CREATE ALGORITHM=UNDEFINED DEFINER=`root`@`localhost` SQL SECURITY DEFINER VIEW `view_taller`  AS  select `ordentaller`.`idorden` AS `idorden`,`ordentaller`.`numero_orden` AS `numero_orden`,`ordentaller`.`fecha_ingreso` AS `fecha_ingreso`,`ordentaller`.`aparato` AS `aparato`,`ordentaller`.`modelo` AS `modelo`,`ordentaller`.`serie` AS `serie`,`ordentaller`.`averia` AS `averia`,`ordentaller`.`observaciones` AS `observaciones`,`ordentaller`.`deposito_revision` AS `deposito_revision`,`ordentaller`.`deposito_reparacion` AS `deposito_reparacion`,`ordentaller`.`diagnostico` AS `diagnostico`,`ordentaller`.`estado_aparato` AS `estado_aparato`,`ordentaller`.`repuestos` AS `repuestos`,`ordentaller`.`mano_obra` AS `mano_obra`,`ordentaller`.`fecha_alta` AS `fecha_alta`,`ordentaller`.`fecha_retiro` AS `fecha_retiro`,`ordentaller`.`ubicacion` AS `ubicacion`,`ordentaller`.`parcial_pagar` AS `parcial_pagar`,`ordentaller`.`idcliente` AS `idcliente`,`cliente`.`nombre_cliente` AS `nombre_cliente`,`cliente`.`numero_nit` AS `numero_nit`,`cliente`.`numero_telefono` AS `numero_telefono`,`ordentaller`.`idtecnico` AS `idtecnico`,`tecnico`.`tecnico` AS `tecnico`,`ordentaller`.`idmarca` AS `idmarca`,`marca`.`nombre_marca` AS `nombre_marca` from (((`ordentaller` join `cliente` on((`ordentaller`.`idcliente` = `cliente`.`idcliente`))) join `marca` on((`ordentaller`.`idmarca` = `marca`.`idmarca`))) join `tecnico` on((`ordentaller`.`idtecnico` = `tecnico`.`idtecnico`))) ;
 
 -- --------------------------------------------------------
 
@@ -6712,7 +6712,7 @@ CREATE ALGORITHM=UNDEFINED DEFINER=`henrpxit_pointofsale20`@`localhost` SQL SECU
 --
 DROP TABLE IF EXISTS `view_usuarios`;
 
-CREATE ALGORITHM=UNDEFINED DEFINER=`henrpxit_pointofsale20`@`localhost` SQL SECURITY DEFINER VIEW `view_usuarios`  AS  select `usuario`.`idusuario` AS `idusuario`,`usuario`.`usuario` AS `usuario`,`usuario`.`contrasena` AS `contrasena`,`usuario`.`tipo_usuario` AS `tipo_usuario`,`usuario`.`estado` AS `estado`,`usuario`.`idempleado` AS `idempleado`,`empleado`.`nombre_empleado` AS `nombre_empleado`,`empleado`.`apellido_empleado` AS `apellido_empleado` from (`usuario` join `empleado` on((`usuario`.`idempleado` = `empleado`.`idempleado`))) ;
+CREATE ALGORITHM=UNDEFINED DEFINER=`root`@`localhost` SQL SECURITY DEFINER VIEW `view_usuarios`  AS  select `usuario`.`idusuario` AS `idusuario`,`usuario`.`usuario` AS `usuario`,`usuario`.`contrasena` AS `contrasena`,`usuario`.`tipo_usuario` AS `tipo_usuario`,`usuario`.`estado` AS `estado`,`usuario`.`idempleado` AS `idempleado`,`empleado`.`nombre_empleado` AS `nombre_empleado`,`empleado`.`apellido_empleado` AS `apellido_empleado` from (`usuario` join `empleado` on((`usuario`.`idempleado` = `empleado`.`idempleado`))) ;
 
 -- --------------------------------------------------------
 
@@ -6721,7 +6721,7 @@ CREATE ALGORITHM=UNDEFINED DEFINER=`henrpxit_pointofsale20`@`localhost` SQL SECU
 --
 DROP TABLE IF EXISTS `view_ventas`;
 
-CREATE ALGORITHM=UNDEFINED DEFINER=`henrpxit_pointofsale20`@`localhost` SQL SECURITY DEFINER VIEW `view_ventas`  AS  select `venta`.`idventa` AS `idventa`,`venta`.`numero_venta` AS `numero_venta`,`venta`.`fecha_venta` AS `fecha_venta`,`venta`.`tipo_pago` AS `tipo_pago`,`venta`.`numero_comprobante` AS `numero_comprobante`,`venta`.`tipo_comprobante` AS `tipo_comprobante`,`venta`.`pago_efectivo` AS `pago_efectivo`,`venta`.`pago_tarjeta` AS `pago_tarjeta`,`venta`.`numero_tarjeta` AS `numero_tarjeta`,`venta`.`tarjeta_habiente` AS `tarjeta_habiente`,`venta`.`cambio` AS `cambio`,`venta`.`sumas` AS `sumas`,`venta`.`iva` AS `iva`,`venta`.`exento` AS `total_exento`,`venta`.`retenido` AS `retenido`,`venta`.`descuento` AS `total_descuento`,`venta`.`total` AS `total`,`venta`.`sonletras` AS `sonletras`,`venta`.`estado` AS `estado_venta`,`venta`.`idcliente` AS `idcliente`,`cliente`.`nombre_cliente` AS `cliente`,`detalleventa`.`idproducto` AS `idproducto`,`view_productos`.`codigo_barra` AS `codigo_barra`,`view_productos`.`codigo_interno` AS `codigo_interno`,`view_productos`.`nombre_producto` AS `nombre_producto`,`view_productos`.`nombre_marca` AS `nombre_marca`,`view_productos`.`siglas` AS `siglas`,`view_productos`.`exento` AS `producto_exento`,`view_productos`.`perecedero` AS `perecedero`,`detalleventa`.`fecha_vence` AS `fecha_vence`,`detalleventa`.`cantidad` AS `cantidad`,`detalleventa`.`precio_unitario` AS `precio_unitario`,`view_productos`.`precio_compra` AS `precio_compra`,`detalleventa`.`exento` AS `exento`,`detalleventa`.`descuento` AS `descuento`,`detalleventa`.`importe` AS `importe`,concat(`view_usuarios`.`nombre_empleado`,' ',`view_usuarios`.`apellido_empleado`) AS `empleado` from ((((`venta` join `detalleventa` on((`detalleventa`.`idventa` = `venta`.`idventa`))) join `view_productos` on((`detalleventa`.`idproducto` = `view_productos`.`idproducto`))) join `view_usuarios` on((`view_usuarios`.`idusuario` = `venta`.`idusuario`))) left join `cliente` on((`venta`.`idcliente` = `cliente`.`idcliente`))) ;
+CREATE ALGORITHM=UNDEFINED DEFINER=`root`@`localhost` SQL SECURITY DEFINER VIEW `view_ventas`  AS  select `venta`.`idventa` AS `idventa`,`venta`.`numero_venta` AS `numero_venta`,`venta`.`fecha_venta` AS `fecha_venta`,`venta`.`tipo_pago` AS `tipo_pago`,`venta`.`numero_comprobante` AS `numero_comprobante`,`venta`.`tipo_comprobante` AS `tipo_comprobante`,`venta`.`pago_efectivo` AS `pago_efectivo`,`venta`.`pago_tarjeta` AS `pago_tarjeta`,`venta`.`numero_tarjeta` AS `numero_tarjeta`,`venta`.`tarjeta_habiente` AS `tarjeta_habiente`,`venta`.`cambio` AS `cambio`,`venta`.`sumas` AS `sumas`,`venta`.`iva` AS `iva`,`venta`.`exento` AS `total_exento`,`venta`.`retenido` AS `retenido`,`venta`.`descuento` AS `total_descuento`,`venta`.`total` AS `total`,`venta`.`sonletras` AS `sonletras`,`venta`.`estado` AS `estado_venta`,`venta`.`idcliente` AS `idcliente`,`cliente`.`nombre_cliente` AS `cliente`,`detalleventa`.`idproducto` AS `idproducto`,`view_productos`.`codigo_barra` AS `codigo_barra`,`view_productos`.`codigo_interno` AS `codigo_interno`,`view_productos`.`nombre_producto` AS `nombre_producto`,`view_productos`.`nombre_marca` AS `nombre_marca`,`view_productos`.`siglas` AS `siglas`,`view_productos`.`exento` AS `producto_exento`,`view_productos`.`perecedero` AS `perecedero`,`detalleventa`.`fecha_vence` AS `fecha_vence`,`detalleventa`.`cantidad` AS `cantidad`,`detalleventa`.`precio_unitario` AS `precio_unitario`,`view_productos`.`precio_compra` AS `precio_compra`,`detalleventa`.`exento` AS `exento`,`detalleventa`.`descuento` AS `descuento`,`detalleventa`.`importe` AS `importe`,concat(`view_usuarios`.`nombre_empleado`,' ',`view_usuarios`.`apellido_empleado`) AS `empleado` from ((((`venta` join `detalleventa` on((`detalleventa`.`idventa` = `venta`.`idventa`))) join `view_productos` on((`detalleventa`.`idproducto` = `view_productos`.`idproducto`))) join `view_usuarios` on((`view_usuarios`.`idusuario` = `venta`.`idusuario`))) left join `cliente` on((`venta`.`idcliente` = `cliente`.`idcliente`))) ;
 
 --
 -- Índices para tablas volcadas

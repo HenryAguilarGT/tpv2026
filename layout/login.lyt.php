@@ -14,11 +14,11 @@
 
     <link href="web/assets/css/icons/icomoon/styles.css" rel="stylesheet" type="text/css">
     <link href="web/assets/css/icons/fontawesome/styles.min.css" rel="stylesheet" type="text/css">
-    <link href="web/assets/css/argon.min.css" rel="stylesheet" type="text/css">
-    <link href="web/assets/css/AdminLTE.min.css" rel="stylesheet" type="text/css">
+    <link href="web/assets/css/bootstrap.css" rel="stylesheet" type="text/css">
     <link href="web/assets/css/core.css" rel="stylesheet" type="text/css">
     <link href="web/assets/css/components.css" rel="stylesheet" type="text/css">
     <link href="web/assets/css/colors.css" rel="stylesheet" type="text/css">
+    <link href="web/custom-css/login.css" rel="stylesheet" type="text/css">
     <link rel="icon" type="image/png" href="web/assets/images/pos.png"/>
     <link rel="shortcut icon" href="web/assets/images/easybillingicon.png">
 
@@ -43,7 +43,7 @@
 
 </head>
 
-<body class="login-cover">
+<body class="login-page">
 
 <!-- Page container -->
     <div class="page-container">

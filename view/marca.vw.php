@@ -1,3 +1,5 @@
+<link href="web/custom-css/mobile-cards.css" rel="stylesheet" type="text/css">
+<script src="web/custom-js/mobile-cards.js"></script>
 <?php
 
 	$objMarca =  new Marca();

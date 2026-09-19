@@ -10,7 +10,7 @@ class Conexion
     private string $host = 'localhost';
     private string $dbname = 'tpv20';
     private string $username = 'root';
-    private string $passwd = '';
+    private string $passwd = 'root';
 
     public static function Conectar(): ?PDO
     {

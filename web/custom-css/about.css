@@ -1,0 +1,27 @@
+.about-page { max-width: 1240px; margin: 0 auto; color: #24354b; font-size: 14px; line-height: 1.65; }
+.about-page .about-intro { padding: 16px 0 28px; max-width: 760px; }
+.about-page .about-eyebrow { color: #2862a6; font-size: 11px; font-weight: 700; letter-spacing: 1.5px; }
+.about-page h1 { margin: 8px 0 12px; font-size: 36px; font-weight: 700; letter-spacing: -1px; }
+.about-page .about-lead { font-size: 21px; color: #24354b; margin-bottom: 12px; }
+.about-page p { color: #58677a; margin: 0; }
+.about-page h2 { font-size: 20px; font-weight: 600; margin: 0 0 20px; }
+.about-page .about-features { display: flex; flex-wrap: wrap; }
+.about-page .about-features > div { display: flex; }
+.about-page .about-card { width: 100%; padding: 24px; margin-bottom: 20px; border: 1px solid #e0e6ed; border-radius: 10px; box-shadow: none; background: #fff; }
+.about-page .about-icon { display: inline-block; color: #2862a6; background: #edf4fc; padding: 11px; border-radius: 8px; font-size: 18px; }
+.about-page h3 { font-size: 16px; font-weight: 600; margin: 16px 0 10px; }
+.about-page .about-guide { margin-top: 12px; padding: 28px; border: 1px solid #e0e6ed; border-radius: 10px; box-shadow: none; background: #fff; }
+.about-page .about-guide h2 { margin: 8px 0 12px; }
+.about-page .about-steps { margin: 0; padding-left: 24px; }
+.about-page .about-steps li { padding-left: 6px; margin-bottom: 14px; color: #58677a; }
+.about-page .about-steps li:last-child { margin-bottom: 0; }
+.about-page .about-steps strong { color: #24354b; }
+.about-page .about-access { padding: 6px 0 24px; max-width: 850px; }
+.about-page .about-access h2 { font-size: 16px; margin-bottom: 8px; }
+.about-page .about-footer { border-top: 1px solid #e0e6ed; padding: 18px 0; font-size: 12px; color: #58677a; }
+@media (max-width: 991px) { .about-page .about-steps { margin-top: 24px; } }
+@media (max-width: 767px) {
+    .about-page .about-features > div { width: 100%; }
+    .about-page .about-card, .about-page .about-guide { padding: 22px; }
+    .about-page h1 { font-size: 30px; }
+}

@@ -1,64 +1,22 @@
-	<script type="text/javascript" src="web/custom-js/login.js"></script>
-		<!-- Form with validation -->
-		<div class="login-box">
-		<div class="login-logo">
-		<img width="275"   src="./web/assets/images/EasyPOS-128.png">
-		</div>
-
-		<div class="login-box-body">
-   		<div class="box box-widget widget-user">
-
-   		<!-- Add the bg color to the header using any of the bg-* classes -->
-            <div class="widget-user-header bg-aqua-active">
+<script type="text/javascript" src="web/custom-js/login.js"></script>
+<main class="signin" aria-labelledby="signin-title">
+    <a class="signin-brand" href="./?View=Login" aria-label="HBS TPV, inicio de sesión"><img src="web/assets/images/logo_easypos.png" alt="HBS" class="signin-logo"></a>
+    <section class="signin-card">
+        <header class="signin-heading">
+            <h1 id="signin-title">Bienvenido</h1>
+            <p>Ingresa tus datos para continuar.</p>
+        </header>
+        <form action="" method="post" class="form-validate">
+            <div class="form-group">
+                <label for="username">Usuario</label>
+                <input type="text" class="form-control" id="username" name="username" placeholder="Tu usuario" autocomplete="username" autocapitalize="none" spellcheck="false" required>
             </div>
-
-            <div class="widget-user-image">
-            <img class="img-circle" src="./web/assets/images/user.jpg" alt="User Avatar">
+            <div class="form-group">
+                <label for="password">Contraseña</label>
+                <input type="password" class="form-control" id="password" name="password" placeholder="Tu contraseña" autocomplete="current-password" required>
             </div>
-
-            <br>
-
-   			<p class="login-box-msg"></p>
-
-		<form autocomplete="off" action="" class="form-validate">
-
-		<div class="text-center">
-
-		<h5 class="content-group">Bienvenido a TPV HBS<small class="display-block">Iniciar Sesión</small></h5>
-		</div>
-
-		<div class="form-group mb-3">
-		<div class="input-group input-group-alternative">
-		<div class="input-group-prepend">
-        <span class="input-group-text"><i class="ni ni-email-83"></i></span>
-        </div>
-
-		<input type="text" class="form-control" id="username" placeholder="Usuario" name="username" required="required">
-		<div class="form-control-feedback">
-		<i class="icon-user text-muted"></i>
-		</div>
-
-		<span id="error-user" class="label label-danger label-block"></span>
-		</div>
-		</div>
-
-		<div class="form-group">
-        <div class="input-group input-group-alternative">
-        <div class="input-group-prepend">
-        <span class="input-group-text"><i class="ni ni-lock-circle-open"></i></span>
-        </div>
-		<input type="password" class="form-control" id="password" placeholder="Password" name="password" required="required">
-		<div class="form-control-feedback">
-		<i class="icon-lock2 text-muted"></i>
-		</div>
-		</div></div>
-
-		<div class="form-group">
-		<button type="submit" class="btn bg-blue btn-block">Ingresar al Sistema <i class="icon-lock5"></i></button>
-		</div>
-
-		</form>
-		</div>
-		</div>
-		</div>
-		<!-- /form with validation -->
+            <button type="submit" class="btn btn-primary btn-block">Iniciar sesión <span aria-hidden="true">&rarr;</span></button>
+        </form>
+    </section>
+    <p class="signin-footer">HBS TPV &middot; Tu negocio, en orden.</p>
+</main>
