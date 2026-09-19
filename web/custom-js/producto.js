@@ -337,16 +337,6 @@ $(document).on('click', '#print_vigentes', function(e){
         }
     });
 
-    $("#chkExento").change(function() {
-        if(this.checked) {
-           $("#chkExento").val(true);
-           document.getElementById("lblchk-e").innerHTML = 'SIN IGV';
-        } else {
-          $("#chkExento").val(false);
-          document.getElementById("lblchk-e").innerHTML = 'CON IGV';
-        }
-    });
-
     $("#chkInven").change(function() {
         if(this.checked) {
            $("#chkInven").val(true);
@@ -421,7 +411,7 @@ idpresentacion, estado, exento, inventariable, perecedero)
           color: '#8E24AA'
       });
 
-      var mySwitch3 = new Switchery($('#chkExento')[0], {
+      var mySwitch3 = new Switchery($('#chkAplicaIva')[0], {
           size:"small",
           color: '#03A9F4'
       });
@@ -451,7 +441,7 @@ idpresentacion, estado, exento, inventariable, perecedero)
       $("#cbPresentacion").select2("val", "All");
       setSwitchery(mySwitch, true);
       setSwitchery(mySwitch2, false);
-      setSwitchery(mySwitch3, false);
+      setSwitchery(mySwitch3, true);
       setSwitchery(mySwitch4, true);
 
       $('#txtCodigo').prop( "disabled" , false);
@@ -468,7 +458,7 @@ idpresentacion, estado, exento, inventariable, perecedero)
       $('#cbPresentacion').prop( "disabled" , false);
       $('#chkEstado').prop( "disabled" , true);
       $('#chkPerece').prop( "disabled" , false);
-      $('#chkExento').prop( "disabled" , false);
+      $('#chkAplicaIva').prop( "disabled" , false);
       $('#chkInven').prop( "disabled" , false);
 
 
@@ -522,18 +512,8 @@ idpresentacion, estado, exento, inventariable, perecedero)
           document.getElementById("lblchk-p").innerHTML = 'NO PERECEDERO';
         }
 
-        if (exento == '1')
-          {
-            $("#chkExento").val(true);
-            setSwitchery(mySwitch3, true);
-            document.getElementById("chkExento").checked = true;
-            document.getElementById("lblchk-e").innerHTML = 'SIN IGV';
-          }else {
-            $("#chkExento").val(false);
-            setSwitchery(mySwitch3, false);
-            document.getElementById("chkExento").checked = false;
-            document.getElementById("lblchk-e").innerHTML = 'CON VA';
-          }
+        setSwitchery(mySwitch3, exento != '1');
+        document.getElementById("chkAplicaIva").checked = exento != '1';
 
         if (inventariable == '1')
         {
@@ -562,7 +542,7 @@ idpresentacion, estado, exento, inventariable, perecedero)
       $('#cbPresentacion').prop( "disabled" , false);
       $('#chkEstado').prop( "disabled" , false);
       $('#chkPerece').prop( "disabled" , false);
-      $('#chkExento').prop( "disabled" , false);
+      $('#chkAplicaIva').prop( "disabled" , false);
       $('#chkInven').prop( "disabled" , false);
 
 
@@ -612,18 +592,8 @@ idpresentacion, estado, exento, inventariable, perecedero)
           document.getElementById("lblchk-p").innerHTML = 'NO PERECEDERO';
         }
 
-        if (exento == '1')
-          {
-            $("#chkExento").val(true);
-            setSwitchery(mySwitch3, true);
-            document.getElementById("chkExento").checked = true;
-            document.getElementById("lblchk-e").innerHTML = 'SIN IGV';
-          }else {
-            $("#chkExento").val(false);
-            setSwitchery(mySwitch3, false);
-            document.getElementById("chkExento").checked = false;
-            document.getElementById("lblchk-e").innerHTML = 'CON IGV';
-          }
+        setSwitchery(mySwitch3, exento != '1');
+        document.getElementById("chkAplicaIva").checked = exento != '1';
 
         if (inventariable == '1')
         {
@@ -653,7 +623,7 @@ idpresentacion, estado, exento, inventariable, perecedero)
       $('#cbPresentacion').prop( "disabled" , true);
       $('#chkEstado').prop( "disabled" , true);
       $('#chkPerece').prop( "disabled" , true);
-      $('#chkExento').prop( "disabled" , true);
+      $('#chkAplicaIva').prop( "disabled" , true);
       $('#chkInven').prop( "disabled" , true);
 
 
@@ -684,7 +654,8 @@ function enviar_frm()
   var idmarca  =$("#cbMarca").val();
   var idpresentacion  =$("#cbPresentacion").val();
   var estado = $('#chkEstado').is(':checked') ? 1 : 0;
-  var exento = $('#chkExento').is(':checked') ? 1 : 0;
+  // La interfaz pregunta si aplica IVA; la base conserva el campo inverso `exento`.
+  var exento = $('#chkAplicaIva').is(':checked') ? 0 : 1;
   var perecedero = $('#chkPerece').is(':checked') ? 1 : 0;
   var inventariable = $('#chkInven').is(':checked') ? 1 : 0;
 

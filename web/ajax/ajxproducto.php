@@ -30,6 +30,10 @@ require_once(__DIR__ . '/../../config/autoload.php');
 			$inventariable = trim($_POST['inventariable']);
 			$perecedero = trim($_POST['perecedero']);
 
+			if (!in_array($exento, ['0', '1'], true)) {
+				throw new InvalidArgumentException('El tratamiento de IVA no es valido');
+			}
+
 			if($idmarca == '')
 			{
 				$idmarca = NULL;

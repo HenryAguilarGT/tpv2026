@@ -100,25 +100,25 @@
 				switch ($criterio) {
 					case 'MES':
 						if ($date === '') {
-							$where[] = "DATE_FORMAT(fecha_venta, '%Y-%m') = DATE_FORMAT(CURDATE(), '%Y-%m')";
+							$where[] = "DATE_FORMAT(v.fecha_venta, '%Y-%m') = DATE_FORMAT(CURDATE(), '%Y-%m')";
 						} else {
-							$where[] = "DATE_FORMAT(fecha_venta, '%m-%Y') = :mes";
+							$where[] = "DATE_FORMAT(v.fecha_venta, '%m-%Y') = :mes";
 							$params[':mes'] = $date;
 						}
 						break;
 
 					case 'FECHAS':
 						if ($date === '' || $date2 === '') {
-							$where[] = "DATE_FORMAT(fecha_venta, '%Y-%m') = DATE_FORMAT(CURDATE(), '%Y-%m')";
+							$where[] = "DATE_FORMAT(v.fecha_venta, '%Y-%m') = DATE_FORMAT(CURDATE(), '%Y-%m')";
 						} else {
-							$where[] = 'DATE(fecha_venta) BETWEEN :desde AND :hasta';
+							$where[] = 'DATE(v.fecha_venta) BETWEEN :desde AND :hasta';
 							$params[':desde'] = $date;
 							$params[':hasta'] = $date2;
 						}
 						break;
 
 					case 'HOY':
-						$where[] = 'DATE(fecha_venta) = CURDATE()';
+						$where[] = 'DATE(v.fecha_venta) = CURDATE()';
 						break;
 
 					default:
@@ -126,17 +126,23 @@
 				}
 
 				if ($estado !== '' && $estado !== null) {
-					$where[] = 'estado_venta = :estado';
+					$where[] = 'v.estado = :estado';
 					$params[':estado'] = $estado;
 				}
 
-				// El numero de comprobante se repite entre tickets, boletas y facturas.
-				// idventa es el identificador que evita fusionar ventas FEL con ventas locales.
-				$query = 'SELECT v.*, c.nombre_comprobante
-					FROM view_ventas v
+				// Consultar la cabecera evita duplicar una venta por cada producto y
+				// funciona con ONLY_FULL_GROUP_BY, habilitado por defecto en MySQL 8.
+				$query = 'SELECT v.*, v.estado AS estado_venta,
+					v.exento AS total_exento, v.descuento AS total_descuento,
+					cl.nombre_cliente AS cliente,
+					CONCAT(u.nombre_empleado, " ", u.apellido_empleado) AS empleado,
+					c.nombre_comprobante
+					FROM venta v
 					INNER JOIN comprobante c ON c.idcomprobante = v.tipo_comprobante
+					INNER JOIN view_usuarios u ON u.idusuario = v.idusuario
+					LEFT JOIN cliente cl ON cl.idcliente = v.idcliente
 					WHERE ' . implode(' AND ', $where) .
-					' GROUP BY v.idventa ORDER BY v.fecha_venta DESC, v.idventa DESC';
+					' ORDER BY v.fecha_venta DESC, v.idventa DESC';
 				$stmt = $dbconec->prepare($query);
 				foreach ($params as $param => $value) {
 					$stmt->bindValue($param, $value);
@@ -159,6 +165,7 @@
 				$dbconec = null;
 			} catch (Exception $e) {
 
+				error_log('Sales listing failed: ' . $e->getMessage());
 				echo '<span class="label label-danger label-block">ERROR AL CARGAR LOS DATOS, PRESIONE F5</span>';
 			}
 		}
@@ -434,6 +441,7 @@
 
 			} catch (Exception $e) {
 
+				error_log('Product autocomplete failed: ' . $e->getMessage());
 				echo "Error al cargar el listado";
 			}
 

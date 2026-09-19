@@ -8,6 +8,9 @@ require_once(__DIR__ . '/../../config/autoload.php');
 
 
 $objProducto = new Producto();
+$conexion = Conexion::Conectar();
+$porcentajeIva = (float) $conexion->query('SELECT porcentaje_iva FROM parametro ORDER BY idparametro DESC LIMIT 1')->fetchColumn();
+$etiquetaIva = rtrim(rtrim(number_format($porcentajeIva, 2, '.', ''), '0'), '.');
 ?>
 
 
@@ -521,10 +524,11 @@ if (is_array($filas) || is_object($filas)) {
                             <div class="col-sm-4">
                                 <div class="checkbox checkbox-switchery switchery-sm">
                                     <label>
-                                        <input type="checkbox" id="chkExento" name="chkExento"
-                                               class="switchery">
-                                        <span id="lblchk-e">CON IVA</span>
+                                        <input type="checkbox" id="chkAplicaIva" name="chkAplicaIva"
+                                               class="switchery" checked="checked">
+                                        <span>APLICA IVA (<?php echo htmlspecialchars($etiquetaIva, ENT_QUOTES, 'UTF-8'); ?>%)</span>
                                     </label>
+                                    <span class="help-block text-size-mini">Apagado: producto exento de IVA</span>
                                 </div>
                             </div>
 

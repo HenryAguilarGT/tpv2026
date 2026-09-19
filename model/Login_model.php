@@ -45,7 +45,7 @@ class LoginModel extends Conexion
             if ($stmt->execute()) {
                 $row = $stmt->fetch(PDO::FETCH_ASSOC);
 
-                if ($row['contrasena'] === $contrasena) {
+                if ($row !== false && hash_equals((string) $row['contrasena'], $contrasena)) {
                     $_SESSION['user_id'] = $row['idusuario'];
                     $_SESSION['user_name'] = $row['usuario'];
                     $_SESSION['user_tipo'] = $row['tipo_usuario'];
