@@ -63,8 +63,16 @@ $(function() {
     });
 
 
-    // Basic datatable
-    $('.datatable-basic').DataTable();
+    // Only the visible page is requested; the complete Kardex can contain
+    // hundreds of thousands of historical rows.
+    window.kardexTable = $('.datatable-basic').DataTable({
+        processing: true,
+        serverSide: true,
+        searchDelay: 350,
+        pageLength: 50,
+        ajax: 'web/ajax/kardex-table.php',
+        order: [[0, 'asc']]
+    });
 
     // Add placeholder to the datatable filter option
     $('.dataTables_filter input[type=search]').attr('placeholder','Escriba para filtrar...');
@@ -130,7 +138,28 @@ $(function() {
         }
      });
 
-    $('.select-search').select2();
+    $('#cbMotivo').select2();
+    $('#cbProducto').select2({
+        width: '100%',
+        minimumInputLength: 2,
+        ajax: {
+            url: 'web/ajax/product-search.php',
+            dataType: 'json',
+            delay: 300,
+            data: function (params) {
+                return { q: params.term || '' };
+            },
+            processResults: function (data) {
+                return data;
+            },
+            cache: true
+        },
+        language: {
+            inputTooShort: function () { return 'Escriba al menos 2 caracteres'; },
+            searching: function () { return 'Buscando...'; },
+            noResults: function () { return 'No se encontraron productos'; }
+        }
+    });
 
     $("#txtCant").TouchSpin({
         min: 0,
@@ -227,8 +256,8 @@ function openMovimiento(action)
       
       $('#cbMotivo').select2("destroy");
       $('#AVERIA').prop( "disabled" , true);
-      $('.select-search').select2();
-      $("#cbProducto").select2("val", "All");
+      $('#cbMotivo').select2();
+      $("#cbProducto").val(null).trigger('change');
       $("#cbMotivo").select2("val", "All");
 
       $('#AVERIA').prop( "disabled" , true);
@@ -244,8 +273,8 @@ function openMovimiento(action)
         
         $('#cbMotivo').select2("destroy");
 
-        $('.select-search').select2();
-        $("#cbProducto").select2("val", "All");
+        $('#cbMotivo').select2();
+        $("#cbProducto").val(null).trigger('change');
         $("#cbMotivo").select2("val", "All");
 
         $('#AVERIA').prop( "disabled" , false);
@@ -264,17 +293,8 @@ function buscar_datos()
 {
  var mes = $("#txtMes").val();
 
-    if(mes!="")
-    {
-        $.ajax({
-
-           type:"GET",
-           url:"web/ajax/reload-kardex.php?mes="+mes,
-           success: function(data){
-              $('#reload-div').html(data);
-           }
-
-       });
+    if(mes!="" && window.kardexTable) {
+        window.kardexTable.ajax.url('web/ajax/kardex-table.php?mes=' + encodeURIComponent(mes)).load();
     }
 
 }

@@ -16,6 +16,7 @@
 	<link href="web/assets/css/components.css" rel="stylesheet" type="text/css">
 	<link href="web/assets/css/colors.css" rel="stylesheet" type="text/css">
 	<link href="web/assets/css/chrome-theme.css" rel="stylesheet" type="text/css">
+	<link href="web/custom-css/mobile-cards.css" rel="stylesheet" type="text/css">
 	<script type="text/javascript" src="web/custom-js/chrome-theme.js"></script>
 	<link rel="icon" type="image/png" href="web/assets/images/EasyPOS.ico"/>
 	<link rel="shortcut icon" href="web/assets/images/EasyPOS.ico">
@@ -30,6 +31,7 @@
 
 	<!-- Theme JS files -->
 	<script type="text/javascript" src="web/assets/js/plugins/tables/datatables/datatables.min.js"></script>
+	<script type="text/javascript" src="web/custom-js/mobile-cards.js"></script>
 	<script type="text/javascript" src="web/assets/js/plugins/tables/datatables/extensions/responsive.min.js"></script>
 	<script type="text/javascript" src="web/assets/js/plugins/tables/datatables/extensions/buttons.min.js"></script>
 	<script type="text/javascript" src="web/assets/js/plugins/forms/selects/select2.min.js"></script>

@@ -7,7 +7,6 @@
 
 
 	$objInventario =  new Inventario();
-	$objProducto = new Producto();
 
  ?>
 
@@ -117,7 +116,7 @@
 
 				<div id="reload-div">
 				   <div class="panel panel-body">
-					<table class="table datatable-basic table-borderless table-hover table-xs">
+					<table class="table datatable-basic table-borderless table-hover table-xs" data-card-title-column="1">
 						<thead>
 							<tr>
 								<th>No</th>
@@ -130,30 +129,7 @@
 							</tr>
 						</thead>
 
-						<tbody>
-						
-						  <?php 
-								$filas = $objInventario->Listar_Kardex(''); 
-								if (is_array($filas) || is_object($filas))
-								{
-								foreach ($filas as $row => $column) 
-								{
-								?>
-									<tr>
-					                	<td><?php print($column['idproducto']); ?></td>
-					                	<td><?php print($column['producto']); ?></td>
-					                	<td><?php print($column['nombre_marca']); ?></td>
-					                	<td><?php print($column['saldo_inicial']); ?></td>
-					                	<td><?php print($column['entradas']); ?></td>
-					                	<td><?php print($column['salidas']); ?></td>
-					                	<td><?php print($column['saldo_final']); ?></td>
-					                </tr>
-								<?php  
-								}
-							}
-							?>
-						
-						</tbody>
+						<tbody></tbody>
 					</table>
 					</div>
 				</div>	
@@ -188,19 +164,6 @@
 									<select  data-placeholder="..." id="cbProducto" name="cbProducto" 
 										class="select-search" style="text-transform:uppercase;" 
 	                            		onkeyup="javascript:this.value=this.value.toUpperCase();">
-	                            			 <?php 
-												$filas = $objProducto->Listar_Productos(); 
-												if (is_array($filas) || is_object($filas))
-												{
-												foreach ($filas as $row => $column) 
-												{
-												?>
-													<option value="<?php print ($column["idproducto"])?>">
-													<?php print ($column["codigo_barra"].' - '.$column["nombre_producto"])?></option>
-												<?php 
-													}
-												}
-												 ?>
 									</select>
 								</div>
 							</div>

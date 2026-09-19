@@ -74,7 +74,7 @@
 												</div>
 											</div>
 												<div class="panel-body">
-													<table class="table datatable-basics table-xs table-hover">
+												<table class="table datatable-basic table-xs table-hover" data-card-title-column="1">
 														<thead>
 															<tr>
 																<th>Fecha</th>
