@@ -75,3 +75,51 @@ body.login-page {
     .login-page .content { padding: 28px 16px; }
     .signin-card { padding: 28px 24px; }
 }
+
+/* A commercial column beside the sign-in form; the form comes first on mobile. */
+.login-layout { width: 100%; max-width: 1180px; }
+.login-layout .signin { margin: 0 auto; }
+.login-promo { padding-top: 12px; padding-bottom: 12px; }
+.promo-eyebrow { display: flex; align-items: center; gap: 9px; font-size: 11px; font-weight: 700; letter-spacing: 2px; color: #2463c5; }
+.promo-eyebrow > span { width: 7px; height: 7px; background: #2463c5; border-radius: 50%; }
+.login-promo h2 { margin: 18px 0; font-size: 46px; line-height: 1.13; font-weight: 750; letter-spacing: -1.8px; }
+.login-promo h2 em { color: #2463c5; font-style: normal; }
+.promo-intro { max-width: 540px; font-size: 16px; line-height: 1.7; color: #586b83; margin: 0; }
+.promo-services { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; margin: 30px 0; }
+.promo-service { display: flex; align-items: flex-start; gap: 12px; }
+.promo-service > i { flex-shrink: 0; padding: 10px; border-radius: 10px; background: #e7effb; color: #2463c5; font-size: 18px; }
+.login-promo h3 { font-size: 14px; font-weight: 700; line-height: 1.4; margin: 0 0 5px; }
+.promo-service p, .promo-ai p, .promo-legacy p { color: #586b83; font-size: 13px; line-height: 1.6; margin: 0; }
+.promo-ai { display: flex; align-items: flex-start; gap: 14px; border: 1px solid #d5e2f7; border-radius: 12px; background: #edf3fd; padding: 18px; }
+.promo-ai-tag { flex-shrink: 0; display: inline-flex; justify-content: center; align-items: center; width: 38px; height: 38px; border-radius: 10px; background: #2463c5; color: #fff; font-weight: 700; font-size: 14px; }
+.promo-legacy { margin-top: 24px; }
+.promo-stack { list-style: none; display: flex; flex-wrap: wrap; gap: 7px; padding: 0; margin: 12px 0 0; }
+.promo-stack li { padding: 4px 9px; border: 1px solid #dce3ec; border-radius: 5px; color: #4c607a; font-size: 11px; background: #fff; }
+.promo-closing { margin: 24px 0 0; padding-top: 18px; border-top: 1px solid #dce3ec; font-size: 12px; line-height: 1.7; color: #586b83; }
+.promo-closing strong { color: #2463c5; }
+@media (min-width: 768px) {
+    .login-page .content { padding: 40px 24px; }
+    .login-columns { display: flex; align-items: center; }
+    .login-columns::before, .login-columns::after { display: none; }
+    .login-form-column { padding-right: 30px; }
+    .login-promo { padding-left: 30px; }
+}
+@media (min-width: 768px) and (max-width: 991px) {
+    .login-form-column { padding-right: 20px; }
+    .login-promo { padding-left: 20px; }
+    .login-promo h2 { font-size: 34px; }
+    .promo-services { gap: 16px; }
+    .promo-service { gap: 8px; }
+    .promo-service > i { padding: 7px; }
+    .signin-card { padding: 28px 22px; }
+}
+@media (max-width: 767px) {
+    .login-layout { max-width: 600px; }
+    .login-promo { margin-top: 40px; padding-top: 32px; border-top: 1px solid #dce3ec; }
+    .login-promo h2 { font-size: 38px; }
+}
+@media (max-width: 480px) {
+    .login-promo h2 { font-size: 34px; }
+    .promo-services { grid-template-columns: minmax(0, 1fr); gap: 20px; }
+    .promo-intro { font-size: 15px; }
+}

@@ -18,7 +18,7 @@
     <link href="web/assets/css/core.css" rel="stylesheet" type="text/css">
     <link href="web/assets/css/components.css" rel="stylesheet" type="text/css">
     <link href="web/assets/css/colors.css" rel="stylesheet" type="text/css">
-    <link href="web/custom-css/login.css" rel="stylesheet" type="text/css">
+    <link href="web/custom-css/login.css?v=<?= filemtime(__DIR__ . '/../web/custom-css/login.css') ?>" rel="stylesheet" type="text/css">
     <link rel="icon" type="image/png" href="web/assets/images/pos.png"/>
     <link rel="shortcut icon" href="web/assets/images/easybillingicon.png">
 
