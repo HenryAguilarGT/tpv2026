@@ -35,6 +35,26 @@ frontend están incluidos en el repositorio.
 
 ## Instalación automática
 
+### Desde el navegador
+
+Abra `http://localhost/tpv2026/install/` y complete el asistente. La pantalla
+verifica requisitos, solicita la conexión MySQL, crea una base nueva y vacía,
+aplica las migraciones y configura el administrador. Al finalizar crea
+`config/installed.lock.php`; mientras exista, `/install` queda bloqueado.
+
+En Linux, el usuario de Apache necesita escritura únicamente en `config/`.
+Puede concederse sin abrir permisos globales mediante ACL:
+
+```bash
+setfacl -m u:www-data:rwx config
+```
+
+El instalador web nunca sobrescribe una base con tablas. Para habilitarlo de
+nuevo se debe eliminar deliberadamente `config/installed.lock.php`, preferiblemente
+después de respaldar la instalación actual.
+
+### Desde terminal
+
 El instalador crea la base, importa el esquema heredado, elimina los `DEFINER`
 del servidor original, aplica todas las migraciones pendientes y genera
 `config/database.local.php`. El archivo se ejecuta como PHP y no expone sus

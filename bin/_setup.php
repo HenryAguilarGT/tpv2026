@@ -11,6 +11,7 @@ define('TPV_ROOT', dirname(__DIR__));
 require_once TPV_ROOT . '/src/Setup/Bootstrap.php';
 require_once TPV_ROOT . '/src/Setup/SqlImporter.php';
 require_once TPV_ROOT . '/src/Setup/MigrationRunner.php';
+require_once TPV_ROOT . '/src/Setup/Installer.php';
 
 function setupLoadEnv(string $path): array
 {

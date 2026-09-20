@@ -1,6 +1,7 @@
 # Configuración local y secretos
 config/.env
 config/database.local.php
+config/installed.lock.php
 
 # Archivos generados por el sistema operativo o el editor
 .DS_Store

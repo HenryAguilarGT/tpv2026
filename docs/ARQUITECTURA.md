@@ -36,6 +36,7 @@ mediante `VentaModel::Registrar_Venta_Completa()` dentro de una transacción PDO
 | `services/Fel/` | Integración portable con el certificador FEL. |
 | `database/updates/` | Migraciones incrementales de base de datos. |
 | `bin/` | Instalación, estado y ejecución de migraciones desde CLI. |
+| `install/` | Asistente web para instalaciones nuevas y vacías. |
 | `tests/` | Pruebas ejecutables desde PHP CLI. |
 | `src/Mike42/Escpos/` | Biblioteca incluida para impresoras ESC/POS. |
 
