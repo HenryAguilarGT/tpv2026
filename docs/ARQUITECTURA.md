@@ -35,6 +35,7 @@ mediante `VentaModel::Registrar_Venta_Completa()` dentro de una transacción PDO
 | `reportes/` | Reportes PDF, tickets y códigos de barras; incluye FPDF/TCPDF. |
 | `services/Fel/` | Integración portable con el certificador FEL. |
 | `database/updates/` | Migraciones incrementales de base de datos. |
+| `bin/` | Instalación, estado y ejecución de migraciones desde CLI. |
 | `tests/` | Pruebas ejecutables desde PHP CLI. |
 | `src/Mike42/Escpos/` | Biblioteca incluida para impresoras ESC/POS. |
 
@@ -138,11 +139,18 @@ Guarde los respaldos fuera del directorio web y cifrados si contienen datos
 reales. Practique la restauración en otro esquema: importar sin errores no basta;
 se debe iniciar sesión y probar una consulta, una venta controlada y un reporte.
 
+Para restaurar, importe el respaldo en una base separada con collation
+`utf8mb4_general_ci` y apunte `config/database.local.php` a esa base. No use
+`bin/install.php`: ese comando está reservado para bases vacías. Si el respaldo
+contiene `schema_migrations`, use `bin/status.php` y `bin/migrate.php`; en una
+base heredada sin historial, audite antes las columnas, índices y rutinas ya
+instaladas para evitar aplicar dos veces un cambio manual.
+
 ## Diagnóstico rápido
 
 | Síntoma | Revisar |
 | --- | --- |
-| Error al conectar | Servicio MySQL, valores de `config/.env`, extensión `pdo_mysql`. |
+| Error al conectar | Servicio MySQL, valores de `config/database.local.php`, permisos de lectura y extensión `pdo_mysql`. |
 | Error al importar | Permisos de rutinas/vistas, cláusulas `DEFINER`, versión SQL. |
 | Pantalla 404 | Clave exacta de `View` en `config/app.conf.php`. |
 | AJAX devuelve HTML/error | Sesión, log de PHP/Apache, URL y nombre de `proceso`. |
@@ -152,5 +160,5 @@ se debe iniciar sesión y probar una consulta, una venta controlada y un reporte
 
 Los archivos `error_log` presentes pueden contener información sensible y no
 deben publicarse. En producción configure el servidor para escribir logs fuera
-del document root y negar acceso HTTP a `.env`, `.sql`, `docs/`, `tests/` y
+del document root y negar acceso HTTP a configuración, `.env`, `.sql`, `docs/`, `tests/` y
 directorios internos.

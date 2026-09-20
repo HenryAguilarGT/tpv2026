@@ -6867,8 +6867,7 @@ ALTER TABLE `entrada`
 -- Indices de la tabla `inventario`
 --
 ALTER TABLE `inventario`
-  ADD KEY `fk_inventario_producto1_idx` (`idproducto`),
-  ADD KEY `idx_inventario_mes_producto` (`mes_inventario`,`idproducto`);
+  ADD KEY `fk_inventario_producto1_idx` (`idproducto`);
 
 --
 -- Indices de la tabla `marca`

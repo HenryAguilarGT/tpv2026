@@ -33,34 +33,96 @@ compilación. Se ejecuta directamente sobre Apache y MySQL/MariaDB.
 No hay dependencias de Composer o npm: las bibliotecas PHP y los recursos del
 frontend están incluidos en el repositorio.
 
-## Instalación local
+## Instalación automática
+
+El instalador crea la base, importa el esquema heredado, elimina los `DEFINER`
+del servidor original, aplica todas las migraciones pendientes y genera
+`config/database.local.php`. El archivo se ejecuta como PHP y no expone sus
+credenciales si alguien solicita su URL directamente:
+
+```bash
+php bin/install.php \
+  --host=localhost \
+  --database=tpv20 \
+  --user=root \
+  --password='clave-mysql'
+```
+
+Si no se pasa `--admin-password`, el instalador genera una contraseña temporal
+aleatoria y la muestra una sola vez al terminar. También se puede indicar:
+
+```bash
+php bin/install.php --admin-user=admin --admin-password='ClaveSegura1'
+```
+
+La base debe estar vacía. El instalador se detiene si detecta tablas para evitar
+sobrescribir una instalación existente.
+
+### Actualizaciones
+
+Después de actualizar el código sólo se ejecutan migraciones que aún no han
+sido registradas:
+
+```bash
+php bin/status.php
+php bin/migrate.php
+```
+
+Cada migración se registra en `schema_migrations` junto con su checksum. Si un
+archivo ya aplicado cambia, la actualización se detiene para evitar estados de
+base de datos ambiguos.
+
+### Restaurar o conectar una base existente
+
+No use `bin/install.php` sobre una base restaurada. Cree la base con
+`utf8mb4_general_ci`, importe el respaldo y configure su nombre y credenciales
+en `config/database.local.php`. Después compruebe la conexión:
+
+```bash
+php -r 'require "model/Conexion.php"; echo Conexion::Conectar()->query("SELECT DATABASE()")->fetchColumn(), PHP_EOL;'
+```
+
+Si el respaldo incluye `schema_migrations`, ejecute `php bin/status.php` y
+después `php bin/migrate.php`. Si es una base antigua sin esa tabla, revise
+primero qué cambios ya fueron aplicados manualmente: ejecutar todas las
+migraciones sin esa revisión puede intentar crear columnas o índices existentes.
+
+## Instalación manual de respaldo
 
 1. Coloque el repositorio bajo el directorio público de Apache. En WampServer,
    por ejemplo, la ruta puede ser `C:\wamp64\www\tpv20`.
 2. Cree una base de datos vacía con juego de caracteres `utf8mb4`:
 
    ```sql
-   CREATE DATABASE tpv20 CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+   CREATE DATABASE tpv20 CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci;
    ```
 
 3. Importe el esquema base `mayotu19_collishop -2.sql` en esa base. El volcado
    contiene tablas, vistas, procedimientos y disparadores, por lo que el usuario
    importador necesita permisos para crearlos.
-4. Aplique la migración FEL:
+4. Aplique las migraciones de `database/updates/` en orden cronológico. Esta
+   ruta manual se conserva para recuperación; para instalaciones normales use
+   `bin/install.php`.
+
+   Por ejemplo, la migración FEL:
 
    ```bash
    mysql -u root -p tpv20 < database/updates/2026-09-02_fel_base.sql
    ```
 
-5. Copie `config/.env.example` como `config/.env` y ajuste la conexión:
+5. Copie `config/database.local.example.php` como
+   `config/database.local.php` y ajuste la conexión:
 
-   ```dotenv
-   DB_DRIVER=mysql
-   DB_HOST=localhost
-   DB_NAME=tpv20
-   DB_USER=root
-   DB_PASS=
-   APP_TIMEZONE=America/Guatemala
+   ```php
+   return [
+       'DB_DRIVER' => 'mysql',
+       'DB_HOST' => 'localhost',
+       'DB_PORT' => 3306,
+       'DB_NAME' => 'tpv20',
+       'DB_USER' => 'root',
+       'DB_PASS' => '',
+       'APP_TIMEZONE' => 'America/Guatemala',
+   ];
    ```
 
 6. Inicie Apache y MySQL, y abra `http://localhost/tpv20/`.
@@ -76,7 +138,9 @@ una instalación nueva se recomienda el archivo `-2` y luego las migraciones de
 
 ## Configuración
 
-La conexión se lee de `config/.env`. Si el archivo no existe, la aplicación
+La conexión se lee primero de `config/database.local.php`. `TPV_ENV_FILE` y
+`config/.env` se admiten por compatibilidad con instalaciones anteriores. Si
+ningún archivo existe, la aplicación
 intenta conectarse a `localhost`, base `tpv20`, usuario `root` y contraseña
 vacía. Esos valores solo son apropiados para desarrollo local.
 
@@ -84,6 +148,7 @@ vacía. Esos valores solo son apropiados para desarrollo local.
 | --- | --- | --- |
 | `DB_DRIVER` | Controlador PDO | `mysql` |
 | `DB_HOST` | Servidor de base de datos | `localhost` |
+| `DB_PORT` | Puerto de MySQL | `3306` |
 | `DB_NAME` | Nombre de la base | `tpv20` |
 | `DB_USER` | Usuario de la base | `root` |
 | `DB_PASS` | Contraseña de la base | vacía |
@@ -91,8 +156,9 @@ vacía. Esos valores solo son apropiados para desarrollo local.
 | `FEL_ALLOW_PRODUCTION` | Permite seleccionar FEL productivo | no permitido |
 
 Los datos de empresa, moneda, comprobantes y credenciales FEL se administran
-desde las pantallas de parámetros. Nunca se debe versionar `config/.env` ni un
-volcado que contenga credenciales o información real de clientes.
+desde las pantallas de parámetros. Nunca se debe versionar
+`config/database.local.php`, `config/.env` ni un volcado que contenga
+credenciales o información real de clientes.
 
 ## Uso inicial
 
@@ -143,4 +209,3 @@ en una red de confianza, use un usuario MySQL con privilegios mínimos, HTTPS,
 copias de seguridad probadas y restricción de acceso a `config/`, volcados SQL y
 archivos de log. La migración a hashes con `password_hash()`/`password_verify()`
 debe planificarse antes de un despliegue público.
-

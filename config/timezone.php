@@ -4,7 +4,13 @@ declare(strict_types=1);
 
 if (!defined('APP_TIMEZONE')) {
     $timezoneName = getenv('APP_TIMEZONE') ?: '';
+    $phpConfigPath = __DIR__ . '/database.local.php';
     $envPath = __DIR__ . '/.env';
+
+    if ($timezoneName === '' && is_file($phpConfigPath)) {
+        $localConfig = require $phpConfigPath;
+        $timezoneName = is_array($localConfig) ? (string) ($localConfig['APP_TIMEZONE'] ?? '') : '';
+    }
 
     if ($timezoneName === '' && is_file($envPath)) {
         foreach (file($envPath, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES) ?: [] as $line) {
