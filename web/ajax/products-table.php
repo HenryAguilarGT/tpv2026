@@ -87,6 +87,7 @@ function actions(array $product, bool $isAdmin): string
 }
 
 try {
+    require_once __DIR__ . '/../../services/Products/Search.php';
     $db = Conexion::Conectar();
     $draw = max(0, (int) ($_GET['draw'] ?? 0));
     $start = max(0, (int) ($_GET['start'] ?? 0));
@@ -102,14 +103,9 @@ try {
     $orderDirection = strtolower((string) ($_GET['order'][0]['dir'] ?? 'asc')) === 'desc' ? 'DESC' : 'ASC';
 
     $total = (int) $db->query('SELECT COUNT(*) FROM view_productos')->fetchColumn();
-    $where = '';
-    $parameters = [];
-
-    if ($search !== '') {
-        $where = ' WHERE codigo_interno LIKE :search OR codigo_barra LIKE :search OR nombre_producto LIKE :search'
-            . ' OR nombre_marca LIKE :search OR nombre_presentacion LIKE :search OR nombre_categoria LIKE :search';
-        $parameters[':search'] = '%' . $search . '%';
-    }
+    $searchPlan = productSearch($search);
+    $where = $searchPlan['where'];
+    $parameters = $searchPlan['parameters'];
 
     if ($where === '') {
         $filtered = $total;
@@ -120,8 +116,8 @@ try {
     }
 
     $statement = $db->prepare('SELECT * FROM view_productos' . $where .
-        " ORDER BY `$orderColumn` $orderDirection LIMIT :offset, :limit");
-    foreach ($parameters as $name => $value) {
+        ' ORDER BY ' . $searchPlan['rank'] . "`$orderColumn` $orderDirection, idproducto ASC LIMIT :offset, :limit");
+    foreach (array_merge($parameters, $searchPlan['rankParameters']) as $name => $value) {
         $statement->bindValue($name, $value, PDO::PARAM_STR);
     }
     $statement->bindValue(':offset', $start, PDO::PARAM_INT);
@@ -129,8 +125,12 @@ try {
     $statement->execute();
 
     $data = [];
+    $suggestions = [];
     foreach ($statement->fetchAll() as $product) {
         $code = $product['codigo_barra'] !== '' ? $product['codigo_barra'] : $product['codigo_interno'];
+        if ($search !== '' && $start === 0 && count($suggestions) < 6) {
+            $suggestions[] = ['code' => $code, 'name' => $product['nombre_producto'], 'brand' => $product['nombre_marca']];
+        }
         $row = [
             html($code), html($product['nombre_producto']), html($product['nombre_marca']),
             html($product['nombre_presentacion']), html($product['stock_min']), stockLabel($product),
@@ -150,9 +150,31 @@ try {
         'recordsTotal' => $total,
         'recordsFiltered' => $filtered,
         'data' => $data,
-    ], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+        'suggestions' => $suggestions,
+    ], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_INVALID_UTF8_SUBSTITUTE | JSON_THROW_ON_ERROR);
 } catch (Throwable $exception) {
-    error_log('Product table failed: ' . $exception->getMessage());
+    $reference = str_replace('.', '', uniqid('productos-', true));
+    $entry = json_encode([
+        'time' => date(DATE_ATOM), 'reference' => $reference,
+        'exception' => get_class($exception), 'message' => $exception->getMessage(),
+        'file' => $exception->getFile(), 'line' => $exception->getLine(),
+    ], JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE);
+    // A PHP guard prevents downloading diagnostics through the public web root.
+    $log = @fopen(__DIR__ . '/../../config/product-search-errors.php', 'c');
+    $logged = false;
+    if ($log !== false) {
+        if (flock($log, LOCK_EX)) {
+            $size = fstat($log)['size'];
+            if ($size === 0) {
+                fwrite($log, "<?php http_response_code(404); exit; ?>\n");
+            }
+            fseek($log, 0, SEEK_END);
+            $logged = fwrite($log, $entry . PHP_EOL) !== false;
+            flock($log, LOCK_UN);
+        }
+        fclose($log);
+    }
+    error_log('Product table failed: ' . $entry . ($logged ? '' : ' (application log unavailable)'));
     http_response_code(500);
-    echo json_encode(['error' => 'No se pudo cargar el listado de productos']);
+    echo json_encode(['error' => 'No se pudo cargar el listado de productos', 'reference' => $reference]);
 }

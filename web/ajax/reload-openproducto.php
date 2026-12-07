@@ -671,4 +671,4 @@ if (is_array($filas) || is_object($filas)) {
 
 
 
-<script type="text/javascript" src="web/custom-js/producto.js"></script>
+<script type="text/javascript" src="web/custom-js/producto.js?v=<?= filemtime(__DIR__ . '/../custom-js/producto.js') ?>"></script>

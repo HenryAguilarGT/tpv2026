@@ -41,6 +41,7 @@ $(document).on('click', '#print_vigentes', function(e){
             search: '<span>Buscar:</span> _INPUT_',
             lengthMenu: '<span>Ver:</span> _MENU_',
             emptyTable: "No existen registros",
+            processing: "Buscando productos…",
             sZeroRecords:    "No se encontraron resultados",
             sInfoEmpty:      "No existen registros que contabilizar",
             sInfoFiltered:   "(filtrado de un total de _MAX_ registros)",
@@ -57,12 +58,39 @@ $(document).on('click', '#print_vigentes', function(e){
     });
 
 
+    var productLoadError = $('<div class="alert alert-warning" role="alert"></div>').hide();
+    var productLoadErrorText = $('<span></span>').appendTo(productLoadError);
+    var productRetry = $('<button type="button" class="btn btn-default btn-xs">Reintentar</button>')
+        .css('margin-left', '12px').appendTo(productLoadError);
+    var productSignIn = $('<button type="button" class="btn btn-primary btn-xs">Iniciar sesión</button>')
+        .css('margin-left', '12px').appendTo(productLoadError).hide();
+    productSignIn.on('click', function() { window.location.reload(); });
+    $('.datatable-basic').first().before(productLoadError);
+
     // Server-side table: only the visible page is transferred to the browser.
     window.productTable = $('.datatable-basic').DataTable({
         processing: true,
         serverSide: true,
         searchDelay: 350,
-        ajax: 'web/ajax/products-table.php',
+        ajax: {
+            url: 'web/ajax/products-table.php',
+            error: function(xhr, status) {
+                if (status === 'abort') { return; }
+                var settings = window.productTable && window.productTable.settings()[0];
+                if (settings) { settings.oApi._fnProcessingDisplay(settings, false); }
+                var message = xhr.status === 401
+                    ? 'Tu sesión venció por inactividad. Inicia sesión para continuar.'
+                    : 'No se pudo actualizar el listado. Reintenta la búsqueda. Si el problema continúa, informa al administrador (HTTP ' + xhr.status + ').';
+                var reference = xhr.responseJSON && xhr.responseJSON.reference;
+                if (reference) { message += ' Referencia: ' + reference; }
+                productLoadErrorText.text(message);
+                productRetry.toggle(xhr.status !== 401);
+                productSignIn.toggle(xhr.status === 401);
+                productLoadError.show();
+                $('#product-search-suggestions').hide();
+                $('.dataTables_filter input[type=search]').attr('aria-expanded', 'false');
+            }
+        },
         order: [[0, 'asc']],
         columnDefs: [{
             targets: -1,
@@ -73,8 +101,95 @@ $(document).on('click', '#print_vigentes', function(e){
         }]
     });
 
-    // Add placeholder to the datatable filter option
-    $('.dataTables_filter input[type=search]').attr('placeholder','Escriba para filtrar...');
+    // One debounced request updates both the table and predictive suggestions.
+    var table = window.productTable;
+    productRetry.on('click', function() { table.ajax.reload(null, false); });
+    $(table.table().node()).on('xhr.dt.productLoad', function(event, settings, response) {
+        if (response && !response.error) { productLoadError.hide(); }
+    });
+    var searchInput = $(table.table().container()).find('.dataTables_filter input[type=search]');
+    var searchTimer;
+    var activeSuggestion = -1;
+    var dismissed = false;
+    var suggestionBox = $('<div id="product-search-suggestions" role="listbox"></div>').hide();
+    searchInput.attr({placeholder: 'Nombre, marca o código…', autocomplete: 'off',
+        role: 'combobox', 'aria-autocomplete': 'list', 'aria-expanded': 'false',
+        'aria-controls': 'product-search-suggestions', 'aria-describedby': 'product-search-help'})
+        .css({width: '100%', maxWidth: '100%', marginLeft: 0});
+    var searchLabel = searchInput.closest('label').css({position: 'relative', display: 'block', maxWidth: '100%', width: '420px'});
+    searchLabel.append(suggestionBox);
+    searchLabel.after($('<small id="product-search-help" class="text-muted"></small>')
+        .text('Combina palabras en cualquier orden: aceite mobil 20. Usa ↑ ↓ y Enter para elegir.'));
+    suggestionBox.css({position: 'absolute', top: '100%', left: 0, right: 0, zIndex: 1000,
+        background: '#fff', border: '1px solid #ddd', boxShadow: '0 4px 12px rgba(0,0,0,.15)', textAlign: 'left'});
+
+    function closeSuggestions() {
+        suggestionBox.hide();
+        searchInput.attr('aria-expanded', 'false').removeAttr('aria-activedescendant');
+        activeSuggestion = -1;
+    }
+    function chooseSuggestion(option) {
+        clearTimeout(searchTimer);
+        dismissed = true;
+        searchInput.val($(option).data('code'));
+        closeSuggestions();
+        table.search(searchInput.val()).draw();
+        searchInput.trigger('focus');
+    }
+    searchInput.off('.DT').on('input.productSearch', function() {
+        clearTimeout(searchTimer);
+        dismissed = false;
+        closeSuggestions();
+        var value = this.value;
+        searchTimer = setTimeout(function() { table.search(value).draw(); }, 300);
+    }).on('keydown.productSearch', function(event) {
+        var options = suggestionBox.children('[role=option]');
+        if (event.key === 'Escape') { dismissed = true; closeSuggestions(); }
+        if ((event.key === 'ArrowDown' || event.key === 'ArrowUp') && suggestionBox.is(':visible') && options.length) {
+            event.preventDefault();
+            activeSuggestion = activeSuggestion < 0
+                ? (event.key === 'ArrowDown' ? 0 : options.length - 1)
+                : (activeSuggestion + (event.key === 'ArrowDown' ? 1 : options.length - 1)) % options.length;
+            options.attr('aria-selected', 'false').css('background', '#fff');
+            var selected = options.eq(activeSuggestion).attr('aria-selected', 'true').css('background', '#e3f2fd');
+            searchInput.attr('aria-activedescendant', selected.attr('id'));
+        }
+        if (event.key === 'Enter') {
+            event.preventDefault();
+            if (suggestionBox.is(':visible') && activeSuggestion >= 0) {
+                chooseSuggestion(options.eq(activeSuggestion));
+            } else {
+                clearTimeout(searchTimer);
+                dismissed = true;
+                closeSuggestions();
+                table.search(this.value).draw();
+            }
+        }
+    }).on('blur.productSearch', closeSuggestions);
+    suggestionBox.on('mousedown', '[role=option]', function(event) {
+        event.preventDefault();
+        chooseSuggestion(this);
+    });
+    $(table.table().node()).on('draw.dt.productSearch', function() {
+        var response = table.ajax.json();
+        closeSuggestions();
+        suggestionBox.empty();
+        if (!response || dismissed || document.activeElement !== searchInput[0] ||
+                searchInput.val() !== table.search() || !searchInput.val().trim()) { return; }
+        $.each(response.suggestions || [], function(index, product) {
+            var option = $('<div role="option" aria-selected="false"></div>')
+                .attr('id', 'product-suggestion-' + index).data('code', product.code)
+                .css({padding: '9px 12px', cursor: 'pointer', borderBottom: '1px solid #eee'});
+            $('<strong></strong>').text(product.name).appendTo(option);
+            $('<small class="text-muted"></small>').css('display', 'block')
+                .text(product.code + (product.brand ? ' · ' + product.brand : '')).appendTo(option);
+            suggestionBox.append(option);
+        });
+        if (suggestionBox.children().length) {
+            suggestionBox.show();
+            searchInput.attr('aria-expanded', 'true');
+        }
+    });
 
 
     // Enable Select2 select for the length option

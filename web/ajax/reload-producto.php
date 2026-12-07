@@ -163,4 +163,4 @@ require_once(__DIR__ . '/../../config/autoload.php');
 						</tbody>
 					</table>
 
-<script type="text/javascript" src="web/custom-js/producto.js"></script>
+<script type="text/javascript" src="web/custom-js/producto.js?v=<?= filemtime(__DIR__ . '/../custom-js/producto.js') ?>"></script>

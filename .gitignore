@@ -10,3 +10,4 @@ Thumbs.db
 
 # Logs locales nuevos (los logs históricos ya versionados no se ven afectados)
 *.log
+/config/product-search-errors.php
