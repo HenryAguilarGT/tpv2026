@@ -117,6 +117,12 @@ $(document).on('click', '#print_vigentes', function(e){
         'aria-controls': 'product-search-suggestions', 'aria-describedby': 'product-search-help'})
         .css({width: '100%', maxWidth: '100%', marginLeft: 0});
     var searchLabel = searchInput.closest('label').css({position: 'relative', display: 'block', maxWidth: '100%', width: '420px'});
+    // Keep the label's search icon centered on the input, excluding the title.
+    var searchTitle = searchLabel.children('span').first()
+        .attr('id', 'product-search-title')
+        .css({display: 'block', float: 'none', margin: '0 0 8px'});
+    searchLabel.before(searchTitle);
+    searchInput.attr('aria-labelledby', 'product-search-title');
     searchLabel.append(suggestionBox);
     searchLabel.after($('<small id="product-search-help" class="text-muted"></small>')
         .text('Combina palabras en cualquier orden: aceite mobil 20. Usa ↑ ↓ y Enter para elegir.'));
